@@ -177,3 +177,8 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - 남은 일: 보충쌤 PixelLab 교체(서비스 장애로 보류), 맵 리뉴얼.
 - (갱신) 4번 최종본 = PixelLab 2번의 새 상태(id 787ff044…)에서 받은 vest_*, walk/vest_walk_*. fit.py/walkfit.py vest blond. 걷기 애니메이션 id: south f3ed850c…, east 922457b8…, north 43a36488….
 - 사용자 지적(2026-11-29): 남학생 캐릭터가 여학생과 그림체가 다르고 SD(치비) 느낌이 약함 → 다음 작업 후보.
+
+## 2026-11-29 남학생 5~8번 재제작(최종)
+- 2번 여학생(48b0bbec…)에서 PixelLab 새 상태로 4명 생성: 5번 df22533d…, 6번 6de70799…, 7번 cbb8f10e…, 8번 38c91b2d…. 걷기 3방향 포함. 파일명은 shaggy·perm·buzz·dandy 그대로.
+- 7번 옆 걷기 입 뻐끔: mouthfix REF ('boy7','east')=7로 고정. 만드는 순서는 make_chars.sh 맨 아래.
+- 남은 일: 보충쌤 PixelLab 재제작(슬림·음침) → TEACHER.png 연결, 맵 개편.
