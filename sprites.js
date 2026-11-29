@@ -241,7 +241,7 @@ function teacher(ctx, dir, frame) {
 }
 
 // kind: 캐릭터 번호 또는 "teacher". dir: d·u·l·r. frame: 0 서 있기, 1~8 걸음(걷기 그림이 없으면 1·2만 씀)
-const TEACHER = { png: null, walk: "dur" }; // 보충쌤: PixelLab 그림 chars/teacher_*.png (png를 "teacher"로 두면 씀. null이면 예전 48×48 코드 그림)
+const TEACHER = { png: "teacher", walk: "dur" }; // 보충쌤: PixelLab 그림 chars/teacher_*.png (png를 "teacher"로 두면 씀. null이면 예전 48×48 코드 그림)
 const pngs = new Map(); // 주소 → 그림
 export function sprite(kind, dir = "d", frame = 0) {
   const key = `${kind}|${dir}|${frame}`;

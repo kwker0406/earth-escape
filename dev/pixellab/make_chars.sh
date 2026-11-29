@@ -22,3 +22,5 @@ python3 swap_head.py && python3 fit.py buzz2 buzz && for d in south east north; 
 #   5번 boy5=df22533d-5244-47c2-b239-095f130d1d56(더벅머리 안경), 6번 boy6=6de70799-12ce-417c-9fd7-e9a03ed5d3ae(곱슬 파마), 7번 boy7=cbb8f10e-aeae-48cd-9fc3-f3150f9eb5f5(삭발), 8번 boy8=38c91b2d-d22d-4fa6-8e5b-c229660fad07(금발·소매 걷은 셔츠)
 #   회전 4장 boyN_*.png, 걷기 walk/boyN_walk_*. 결과는 chars/boyNn_* 로 만든 뒤 shaggy·perm·buzz·dandy 이름으로 복사(sprites.js 그대로). 7번 옆 걷기 입은 mouthfix REF로 고정
 for n in boy5:shaggy boy6:perm boy7:buzz boy8:dandy; do s=${n%%:*}; t=${n##*:}; python3 fit.py $s ${s}n; for d in south east north; do python3 walkfit.py $s ${s}n $d; done; for f in south north east west walk_south walk_east walk_north; do cp ../../chars/${s}n_$f.png ../../chars/${t}_$f.png; done; done
+# 보충쌤(2026-11-29): 2번 여학생에서 PixelLab 새 상태(id 099bd1d5-5dcf-4534-bb84-dce81807b085; 마르고 지친 표정·둥근 안경·흰 가운). 걷기 south fbe07e9c…, east b5bce4f9…, north 733f1432…
+python3 fit.py teach teacher; for d in south east north; do python3 walkfit.py teach teacher $d; done

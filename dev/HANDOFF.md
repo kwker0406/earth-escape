@@ -182,3 +182,9 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - 2번 여학생(48b0bbec…)에서 PixelLab 새 상태로 4명 생성: 5번 df22533d…, 6번 6de70799…, 7번 cbb8f10e…, 8번 38c91b2d…. 걷기 3방향 포함. 파일명은 shaggy·perm·buzz·dandy 그대로.
 - 7번 옆 걷기 입 뻐끔: mouthfix REF ('boy7','east')=7로 고정. 만드는 순서는 make_chars.sh 맨 아래.
 - 남은 일: 보충쌤 PixelLab 재제작(슬림·음침) → TEACHER.png 연결, 맵 개편.
+
+## 2026-11-29 보충쌤 재제작(최종)
+- 2번 여학생에서 PixelLab 새 상태(099bd1d5-5dcf-4534-bb84-dce81807b085): 마르고 지친 표정, 둥근 안경, 흰 가운. 걷기 3방향 포함. sprites.js TEACHER.png = "teacher".
+- PixelLab 웹 조작 팁: 생성 버튼은 첫 클릭이 안 먹을 때가 있어 5초 뒤 한 번 더 누름(이미 접수됐으면 페이지가 이동함). '새 상태' 설명에 sickly·hollow·no smile 같은 낱말을 넣으면 두 번 FAILED 났음.
+- simulate.mjs는 시험이 아니라 난이도 보고서(종료 코드와 무관).
+- 남은 일: 맵 개편(범위 질문 먼저).
