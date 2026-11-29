@@ -1,4 +1,4 @@
-# 과학실의 그림자: 보충의 밤 — 인수인계 (2026-11-15)
+# 과학실의 그림자: 보충의 밤 — 인수인계 (2026-11-29)
 
 새 대화에서 이 문서 하나만 읽으면 바로 이어서 작업할 수 있게 적었다.
 이 문서는 두 곳에 같은 내용으로 있다: 프로젝트 문서 `claude/인수인계_과학실의그림자.md`, 저장소 `dev/HANDOFF.md`.
@@ -81,9 +81,30 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 | 8 | 금발 댄디컷(남) | `dandy` | 5번의 몸·머리(금발) + 7번 얼굴(안경 없음). `compose_boy2.py`. 왼쪽 보는 머리는 오른쪽 것을 뒤집음 |
 
 - 전체를 원본에서 다시 만들기: `bash dev/pixellab/make_chars.sh` (결과가 지금 `chars/`와 똑같이 나오는 것을 확인함).
+- 3·6번 앞모습은 눈 크기를 맞췄다(`eyefix.py`: 한쪽 눈을 거울처럼 뒤집어 덮음). 5번은 눈빛(흰 점)을 더했다.
 - 선생님(보충쌤) 그림은 예전 48×48 그대로.
+
+### 걷기 동작 (2026-11-21~29)
+
+- 1·2·3·5·6·7번: PixelLab V3 Walking으로 앞(south)·뒤(north)·오른쪽(east) 8장씩. 왼쪽은 오른쪽을 뒤집는다. `sprites.js` CHARS에 `walk: "dur"`.
+- 띠 그림: `chars/<이름>_walk_<방향>.png`(256×256 × 8장). 원본 8장은 `dev/pixellab/walk/<이름>_walk_<방향>_<0..7>.png`. `walkfit.py <원본> <이름> <방향>`이 서 있는 그림과 같은 배율·발 위치로 맞춘다.
+- 게임: `walkFrame`이 8장을 돌린다(`WALK_MS 110`). 띠 그림을 읽는 동안에는 서 있는 그림을 보인다(캐릭터가 잠깐 사라지던 문제 해결).
+- **얼굴 고정**(`mouthfix.py`, walkfit이 앞·옆에 자동 적용): V3는 장마다 새로 그려서 입이 뻐끔거리고 눈 음영이 바뀐다. 턱에서 머리 높이의 45%까지(눈·코·입) 한 장의 얼굴을 나머지 7장에 붙인다.
+  - 기준 장은 자동 선택(입 크기가 중간인 장). `REF`로 직접 고를 수 있다(5번 앞모습은 0번 장: 웃는 입).
+  - `EYE`: 7번 앞모습은 오른쪽 눈에 흰 덩어리·빨간 점이 있어 왼쪽 눈을 뒤집어 덮는다.
+  - 자체 점검: `python3 dev/pixellab/mouthfix.py` → `ok`.
+- **4·8번은 걷기 없음**(서 있는 그림만). 시험한 두 방법 모두 사용자가 거절:
+  1. 2·5번 걷기 그림을 색만 바꾸기(`shirt2.py` 등): 4번 허리가 블레이저 자락처럼 하얗게 부풀고, 8번 얼굴 크기가 장마다 변함.
+  2. 서 있는 윗몸 + 걷기 다리(`walkpaste.py`, 결과는 `chars/blond_walk_*`, `chars/dandy_walk_*`에 있으나 CHARS에 연결 안 함): 팔이 안 흔들려 다른 캐릭터와 달라 위화감.
+  → 합의: **PixelLab 유료 구독(사용자가 직접 결제) 후 4·8번을 128px로 새로 만들고 걷기도 만든다.**
 - 모의 실험: `node dev/test/simulate.mjs`(소요 시간), `ENGAGE=1 node dev/test/simulate.mjs`(5명 팀 4팀의 사람별 활동·기다림·보충실 시간). 가정값은 파일 위쪽 표.
-- PixelLab 만드는 법(내장 브라우저): `/create-character/new?mode=pro_flash` → Humanoid, 128px, Low Top-Down → 글상자에 설명 입력 → Generate Character(8회 차감) → `/create-character` 목록에서 진행률(%)이 사라질 때까지 기다림 → 새 캐릭터의 `…/rotations/<방향>.png` 4장을 브라우저 안에서 data URL로 받아 저장(작업 환경에서는 직접 못 받음, 403) → `dev/pixellab/<이름>_<방향>.png` → `fit.py <이름> <이름>`. 브라우저 창이 숨겨져 있으면 클릭 대신 JS로 조작한다. 무료 횟수는 하루 5회씩 쌓인다(09:00 KST). 남은 횟수를 사이트에서 찾지 못했다.
+- PixelLab 캐릭터 만드는 법(내장 브라우저): `/create-character` 글상자에 설명 → Create → Humanoid, Low Top-Down, 128px → Generate → 새 캐릭터의 `…/rotations/<방향>.png` 4장을 브라우저 안에서 data URL로 받아 저장(작업 환경에서는 직접 못 받음, 403) → `dev/pixellab/<이름>_<방향>.png` → `fit.py <이름> <이름>`.
+  - **2026-11-26 확인: 무료 요금제는 새 캐릭터 128px가 잠김**(v3·Pro·Standard 모두 "Requires subscription", 64px까지). Create State(모습 바꾸기)는 128px지만 10~25회라 무료 하루 횟수를 넘음.
+  - 기존 캐릭터 설명문(새로 만들 때 맞춰 쓸 것): 각 캐릭터 페이지 맨 위 글. 4번용 초안: "Cute chibi Korean high school girl student, RPG Maker style, … NO glasses. Long straight blonde golden hair … School uniform WITHOUT blazer: white long-sleeved collared dress shirt … thin red cord (string) tie knotted into a small bow shape … Navy pleated skirt, white knee socks, brown loafers." 8번은 7번 설명(`short black buzz cut … no glasses`)에서 머리만 "messy shaggy blonde golden hair".
+- PixelLab 걷기 만드는 법: `/create-character/<id>/add-animation` → 8초 기다림 → **V3** 클릭(기본은 PixMiniMax) → Walking → 방향 라디오(800×600 화면 기준 South 62,397 / East 62,420 / North 62,443) → 화면으로 선택 확인 → `Generate in Background`(find로 찾아 scroll_to 후 클릭). 방향당 3회. 무료는 동시 1개, 하루 6~9회쯤.
+  - 진행: 페이지 글에서 `%` / `Animation complete` / `Not enough free generations`(한도 끝)를 5초 간격으로 확인(한 번에 45초 넘기지 않기).
+  - 받기: 캐릭터 페이지를 새로 열고 8초 뒤 `performance` 목록에서 `…/animations/<animId>/<방향>/0.png` 주소를 찾아 0~7.png를 data URL로 받음(결과를 12만 자 넘게 채워 파일로 저장되게) → `python3 dev/pixellab/walk/save.py <결과파일> <이름> <방향>` → `walkfit.py`.
+  - 캐릭터 id: bob a927e4c9-cd7a-498a-ab5b-fa2abb889d5a, long 48b0bbec-d4c7-4488-a735-3a52766a6211, braid e4a7b845-9e08-44fb-b79b-7db662acd936, shaggy 4d4435c2-ecb2-467b-b25f-11e9216a4226, perm 08e32828-2152-4db2-be3e-9696728a5dcd, buzz 159173cf-61d6-465f-8aaf-5cfd291a163d.
 
 ### 지도 (`maps.js` ← `dev/test/gen_maps.py`)
 
@@ -92,7 +113,7 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - 1층 갤러리: 실제 명화 10점(공개 저작물, `art/`)이 액자에 보이고 "🖼 그림 감상"으로 크게 본다. 좌대 10개에 작품 5종.
 - **밤 분위기**: 지도 전체에 남색을 곱하고(`NIGHT`), 내 캐릭터에서 멀수록 어둡다(미리 그려 둔 그림 `vig`를 얹음. 매 장면 계산하면 느린 폰에서 끊긴다).
 - **교실 명패**: 문틀 위 벽에 붙은 얇은 명패. 세로 벽의 문은 세로 글씨.
-- 사물함(숨는 곳)은 3개 중 1개만 남김.
+- 사물함(숨는 곳)은 3개 중 1개만 남김. 남긴 사물함 옆이 가구로 막히면 gen_maps가 옆 가구를 치운다(`reach.test.mjs`가 확인).
 
 ### 퍼즐·단서 (`puzzles.js`)
 
@@ -107,6 +128,7 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - 단서는 맨 앞 그림글자로 종류를 정해 물건처럼 보인다(`PAPER`, `clueEl`): 쪽지·색인 카드·크로키북 조각·깨진 설명판·인쇄 서류(보충 도장)·이름표·엿들은 말. 글씨는 손글씨체 Gaegu(`fonts/`, 한글 2350자만).
 - 단서를 주우면 화면 위쪽에 그 물건이 7초 동안 나타난다(`#found`, 게임은 안 멈춤).
 - 퍼즐 창: 놋쇠 이름판, 손글씨 설명, 놋쇠 자물쇠(숫자), 초록 불빛 도어록(글자), 금속 레버.
+- 단서 쪽지는 글 길이에 맞춘 폭(`fit-content`, 최대 420px)으로 창 끝까지 늘어나지 않는다.
 - 지도 위 단서: 가구 위 쪽지 + 모서리 별빛(`clueMark`). 칠판은 분필 낙서, 벽 온도계는 별빛만.
 - 미니게임 창과 "무엇을 할까?" 창도 같은 창이라 모양이 함께 바뀌었다.
 
@@ -123,17 +145,18 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 ## 6. 시험에 대해 알아 둘 것
 
 - `check.py`가 자주 멈추던 원인을 찾아 고쳤다(2026-11-15). 시험 도구가 Firebase 주소를 **가로채는 방식**이 가짜 Firebase의 "멈추고 기다리는 통신"과 겹치면 새로고침에서 교착이 났다. 지금은 시험 서버(`fakeserver.py`)가 파일을 내줄 때 주소를 가짜 파일로 바꿔 준다. `ctx.route`로 되돌리지 말 것.
-- 그래도 타이밍 때문에 가끔 한 항목이 실패한다(예: "시작 후에도 안내가 가림", "다시 받기 실패"). 한 번 더 돌려서 통과하면 타이밍 문제다. 같은 항목이 연달아 실패하면 진짜 문제로 본다.
+- 그래도 타이밍 때문에 가끔 한 항목이 실패한다(예: "조각상이 안 밀림", "시작 후에도 안내가 가림", "다시 받기 실패"). 느린 기계에서는 "조각상이 안 밀림"이 자주 나온다(키를 30ms만 누르고, 보충쌤을 `calm()`으로 멈춘 뒤 미는데도). 한 번 더 돌려서 통과하면 타이밍 문제다. 같은 항목이 연달아 실패하면 진짜 문제로 본다.
 - `perf.py` 결과(30명, 2026-11-15): 보통 폰 초당 60장, 4배 느린 폰 46장, 6배 느린 폰 40장, 선생님 화면 60장, 페이지 오류 0, 30명 입장 중복 0.
 - 가짜 Firebase로만 시험한다. 실제 서버 지연, 요금제 동시 접속 한도, 학교 와이파이는 **확인하지 못했다**. 수업 전에 학생 5~6명과 실제 폰으로 5분 미리 돌려 보라고 권했다.
 
 ## 7. 남은 일
 
-- 캐릭터 8명은 모두 새 그림으로 바뀌었다(6번 파마머리 2026-11-16 완료). 예약 작업은 남아 있지 않다.
-- 사용자가 아직 정하지 않은 것(제안만 함):
+- **4·8번 걷기**: 사용자가 PixelLab 구독을 마치면 알려 준다 → 4·8번을 128px로 새로 만들고(서 있는 그림도 바뀜) 앞·뒤·오른쪽 걷기 → `walkfit` → CHARS에 `walk: "dur"`. 그 전까지는 손대지 않는다. 예약 작업은 남아 있지 않다.
+- 제안만 하고 답을 못 받은 것: 3번 앞모습 입이 살짝 벌어져 보임(원하면 `REF`로 다른 장 선택).
+- 사용자가 아직 정하지 않은 것(예전 제안):
   - 밤 어둡기 조절(지금 그대로 / 가장자리만 약하게 / 더 어둡게)
   - 손글씨가 작은 폰에서 읽기 불편하면: 글씨 키우기 / 숫자만 또렷한 글꼴 / 내용은 보통 글꼴
-  - 보충쌤 그림을 같은 화풍으로, 걷는 동작 그림, 5·7·8번 남학생 옷 통일
+  - 보충쌤 그림을 같은 화풍으로, 5·7·8번 남학생 옷 통일
 - 확인하지 못한 것: 실제 휴대폰 화면, 2·3층 화면, 세로 명패, 가로 화면에서의 새 단서·퍼즐 디자인.
 
 ## 8. 겪은 문제와 배운 것
@@ -143,3 +166,7 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - 화면 그리기를 고치면 `perf.py`를 꼭 돌린다. 밤 효과를 넣고 안 돌렸다가 느린 폰에서 초당 24장까지 떨어진 적이 있다.
 - 팀은 함께 층을 옮긴다(과반이 계단 앞에 모이면 모두 이동). 팀원이 혼자 다른 층에 있을 수 없다.
 - 사용자는 그림을 확대본으로 꼼꼼히 본다. 고친 뒤에는 확대 그림을 함께 보내고, 어색한 점을 먼저 말한다.
+- 걷기 그림은 다른 캐릭터와 **동작이 같아야** 한다. 윗몸을 고정하고 다리만 움직이면 바로 티가 난다.
+- 색만 바꿔 다른 옷을 만들면(블레이저 → 셔츠) 걷는 동작에서 옷 모양이 무너진다. 서 있는 그림에서 통과해도 걷기에서는 다시 확인한다.
+- 추천하기 전에 실제로 되는지(요금제 잠금 등) 먼저 확인한다. 4·8번 새로 만들기를 추천했다가 128px 잠김을 뒤늦게 알았다.
+- 사용자가 고친 점을 하나 말하면, 같은 원인의 다른 증상도 함께 찾는다(입 뻐끔거림을 고칠 때 눈 음영 흔들림을 놓쳤다).
