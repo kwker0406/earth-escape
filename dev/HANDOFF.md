@@ -175,3 +175,5 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - 4번 여학생은 PixelLab 생성본(blond2)의 그림체가 1~3번과 달라 폐기. 2번(long)을 `dev/pixellab/recolor_girl.py`로 바꿔 만듦: 금발, 파란 눈, 블레이저 → 카멜 니트 조끼 + 흰 소매.
 - 눈 자리는 상자 좌표(STAND_EYE/WALK_EYE)로 지정. 걷기 얼굴은 mouthfix EYEBOX(girl4 south=1번 장, east=2번 장)로 입·눈을 고정.
 - 남은 일: 보충쌤 PixelLab 교체(서비스 장애로 보류), 맵 리뉴얼.
+- (갱신) 4번 최종본 = PixelLab 2번의 새 상태(id 787ff044…)에서 받은 vest_*, walk/vest_walk_*. fit.py/walkfit.py vest blond. 걷기 애니메이션 id: south f3ed850c…, east 922457b8…, north 43a36488….
+- 사용자 지적(2026-11-29): 남학생 캐릭터가 여학생과 그림체가 다르고 SD(치비) 느낌이 약함 → 다음 작업 후보.
