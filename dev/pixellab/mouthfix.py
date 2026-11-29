@@ -3,6 +3,7 @@
 # walkfit.py가 앞·옆 방향에서 부름. 원본 프레임 파일은 바꾸지 않음
 # EYE: 기준 장에서 두 눈 모양이 다른 경우, 화면 왼쪽 눈(x0~x1, y0~y1)을 거울축(ax: x → ax - x)으로 뒤집어 오른쪽 눈에 덮음
 REF = {('shaggy', 'south'): 0}                              # 기준 장을 직접 고른 경우(5번: 자동으로 고른 장이 찡그린 입)
+EYEBOX = {('bob', 'south'): (0, (46, 92), (47, 69)), ('blond2', 'south'): (0, (56, 82), (45, 58)), ('delinqp', 'south'): (0, (55, 79), (48, 61))}   # 1번: 눈 깜박임(안경이 눈꺼풀처럼 접힘) → 눈 뜬 장(번호)의 눈·안경 상자를 모든 장에 덮음. (기준 장, (x0, x1), (y0, y1))
 EYE = {('buzz', 'south'): (6, (52, 60), (42, 49), 127)}   # 7번: 오른쪽 눈에 큰 흰 덩어리·빨간 점 → 왼쪽 눈을 뒤집어 씀
 from PIL import Image, ImageChops
 BAND = 0.45   # 턱에서 머리 높이(정수리~턱)의 이 비율만큼 위까지 = 눈·코·입이 든 얼굴 띠
@@ -53,6 +54,13 @@ def fix(frames, key=None):
             X, Y = x + dx, y + dy
             if (X, Y) in bands[i] or skin(gp[X, Y]) or not skin(rp[x, y]): gp[X, Y] = rp[x, y]
         out.append(g)
+    if key in EYEBOX:   # 눈 상자 덮기: 머리 흔들림(dx, dy)만큼 옮겨서 기준 장의 눈·안경을 그대로 붙임
+        e, (x0, x1), (y0, y1) = EYEBOX[key]; src = frames[e].load()
+        for i, g in enumerate(out):
+            if i == e: continue
+            dx, dy = shift(frames[e], frames[i]); gp = g.load()
+            for y in range(y0, y1):
+                for x in range(x0, x1): gp[x + dx, y + dy] = src[x, y]
     return out
 
 if __name__ == '__main__':   # 자체 점검: 고친 뒤 모든 장의 입 띠가 기준 장과 같아야 함

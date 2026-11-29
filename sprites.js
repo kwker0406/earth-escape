@@ -5,11 +5,11 @@ export const CHARS = [
   { name: "보브 안경", emoji: "👓", girl: 1, hair: "bob", color: "black", glasses: 1, png: "bob", walk: "dur" }, // png: chars/ 폴더의 PixelLab 그림을 씀
   { name: "긴 생머리", emoji: "👩", girl: 1, hair: "long", color: "black", png: "long", walk: "dur" },
   { name: "땋은 머리", emoji: "👧", girl: 1, hair: "braid", color: "black", png: "braid", walk: "dur" },
-  { name: "금발 생머리", emoji: "👱‍♀️", girl: 1, hair: "long", color: "blond", png: "blond" },
+  { name: "금발 생머리", emoji: "👱‍♀️", girl: 1, hair: "long", color: "blond", png: "blond", walk: "dur" },
   { name: "더벅머리 안경", emoji: "🤓", girl: 0, hair: "shaggy", color: "black", glasses: 1, png: "shaggy", walk: "dur" },
   { name: "파마머리", emoji: "👨‍🦱", girl: 0, hair: "perm", color: "black", png: "perm", walk: "dur" },
   { name: "스포츠머리", emoji: "👦", girl: 0, hair: "buzz", color: "black", png: "buzz", walk: "dur" },
-  { name: "금발 댄디컷", emoji: "👱‍♂️", girl: 0, hair: "dandy", color: "blond", png: "dandy" },
+  { name: "금발 댄디컷", emoji: "👱‍♂️", girl: 0, hair: "dandy", color: "blond", png: "dandy", walk: "dur" },
 ];
 const SHADOW = "rgba(0,0,0,0.28)";
 const cache = new Map();
@@ -241,14 +241,15 @@ function teacher(ctx, dir, frame) {
 }
 
 // kind: 캐릭터 번호 또는 "teacher". dir: d·u·l·r. frame: 0 서 있기, 1~8 걸음(걷기 그림이 없으면 1·2만 씀)
+const TEACHER = { png: null, walk: "dur" }; // 보충쌤: PixelLab 그림 chars/teacher_*.png (png를 "teacher"로 두면 씀. null이면 예전 48×48 코드 그림)
 const pngs = new Map(); // 주소 → 그림
 export function sprite(kind, dir = "d", frame = 0) {
   const key = `${kind}|${dir}|${frame}`;
   if (cache.has(key)) return cache.get(key);
-  const N = kind === "teacher" ? 48 : 128; // 학생 128×128, 보충쌤 48×48(화면에서는 칸 크기에 맞춰 그림)
+  const ch = kind === "teacher" ? TEACHER : CHARS[kind];
+  const N = kind === "teacher" && !ch.png ? 48 : 128; // 학생·보충쌤 모두 128×128(보충쌤 그림 파일이 없을 때만 예전 48×48 코드 그림)
   const cv = document.createElement("canvas"); cv.width = cv.height = N;
   const ctx = cv.getContext("2d");
-  const ch = CHARS[kind];
   if (ch?.png) { // PixelLab 그림(512×512, 4배로 저장): 파일이 늦게 오므로 받는 즉시 같은 캔버스에 그림(걸을 때는 2px 위로)
     // 걷기 그림이 있는 방향(ch.walk: "d","u","r" 중; 왼쪽은 오른쪽을 뒤집음)은 8장 띠에서 frame-1번째 칸, 없으면 서 있는 그림을 2px 띄움
     const wd = dir === "l" ? "r" : dir, walk = frame && ch.walk?.includes(wd), name = { d: "south", u: "north", r: "east", l: "west" };

@@ -93,10 +93,12 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
   - 기준 장은 자동 선택(입 크기가 중간인 장). `REF`로 직접 고를 수 있다(5번 앞모습은 0번 장: 웃는 입).
   - `EYE`: 7번 앞모습은 오른쪽 눈에 흰 덩어리·빨간 점이 있어 왼쪽 눈을 뒤집어 덮는다.
   - 자체 점검: `python3 dev/pixellab/mouthfix.py` → `ok`.
-- **4·8번은 걷기 없음**(서 있는 그림만). 시험한 두 방법 모두 사용자가 거절:
-  1. 2·5번 걷기 그림을 색만 바꾸기(`shirt2.py` 등): 4번 허리가 블레이저 자락처럼 하얗게 부풀고, 8번 얼굴 크기가 장마다 변함.
-  2. 서 있는 윗몸 + 걷기 다리(`walkpaste.py`, 결과는 `chars/blond_walk_*`, `chars/dandy_walk_*`에 있으나 CHARS에 연결 안 함): 팔이 안 흔들려 다른 캐릭터와 달라 위화감.
-  → 합의: **PixelLab 유료 구독(사용자가 직접 결제) 후 4·8번을 128px로 새로 만들고 걷기도 만든다.**
+- **4·8번은 2026-11-29에 PixelLab(구독)으로 새로 만들어 걷기까지 연결함**(예전 합성·`walkpaste` 방식은 폐기):
+  - 4번 `blond`: 원본 `blond2_*`(id 98a3766b-a0de-4a32-ab12-d4392fff5d63). `fit.py blond2 blond`, 걷기 `walkfit.py blond2 blond <방향>`.
+  - 8번 `dandy`: 원본 `delinq_*`(id aa6c425a-9da1-4412-af9b-4cfc7eb2e61f, 금발·빨간 넥타이·소매 걷은 셔츠·흰 운동화, 사용자 확정 "얼굴은 새 그림 그대로"). 몸이 길어 머리 아래를 세로로 줄여 머리:키 43%에 맞춤(`proportion.py delinq delinqp`, 걷기는 `squash_walk.py delinq delinqp`) → `fit.py delinqp dandy`, `walkfit.py delinqp dandy <방향>`.
+  - 3·4·8번 걷기 얼굴 고정: `mouthfix.py`의 `EYEBOX`(눈·안경 상자를 눈 뜬 한 장으로 덮음). 1번 안경이 눈꺼풀처럼 깜박이던 것도 이걸로 고침(`('bob','south')`).
+  - 7번 `buzz`: 5번 교복으로 통일(2026-11-29 사용자 선택 "7번을 5번 옷으로"). `swap_head.py`가 5번 몸 + 7번 머리를 합성(서 있는 그림 + 걷기 8장×3방향). 걷기 손이 하얗게 보이는 것은 5번 걷기 원본에도 있는 현상(서 있는 그림 손은 살색).
+  - PixelLab Tier 1은 **동시에 걷기 작업 3개까지**(4번 3방향이 끝나야 8번을 낼 수 있음). 한 방향 약 3분.
 - 모의 실험: `node dev/test/simulate.mjs`(소요 시간), `ENGAGE=1 node dev/test/simulate.mjs`(5명 팀 4팀의 사람별 활동·기다림·보충실 시간). 가정값은 파일 위쪽 표.
 - PixelLab 캐릭터 만드는 법(내장 브라우저): `/create-character` 글상자에 설명 → Create → Humanoid, Low Top-Down, 128px → Generate → 새 캐릭터의 `…/rotations/<방향>.png` 4장을 브라우저 안에서 data URL로 받아 저장(작업 환경에서는 직접 못 받음, 403) → `dev/pixellab/<이름>_<방향>.png` → `fit.py <이름> <이름>`.
   - **2026-11-26 확인: 무료 요금제는 새 캐릭터 128px가 잠김**(v3·Pro·Standard 모두 "Requires subscription", 64px까지). Create State(모습 바꾸기)는 128px지만 10~25회라 무료 하루 횟수를 넘음.
@@ -151,13 +153,11 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 
 ## 7. 남은 일
 
-- **4·8번 걷기**: 사용자가 PixelLab 구독을 마치면 알려 준다 → 4·8번을 128px로 새로 만들고(서 있는 그림도 바뀜) 앞·뒤·오른쪽 걷기 → `walkfit` → CHARS에 `walk: "dur"`. 그 전까지는 손대지 않는다. 예약 작업은 남아 있지 않다.
+- **이번 작업의 완료 기준(사용자, 2026-11-29)**: 캐릭터 디자인을 끝내고 배포 → 그다음 **맵 디자인 전체 리뉴얼**(PixelLab으로 가능. 아직 시작 안 함).
+- 보충쌤을 PixelLab 128px로 새로 만들기: 코드 지원은 `sprites.js`의 `TEACHER.png`("teacher"로 바꾸면 `chars/teacher_*.png` 사용, 걷기는 `walk:"dur"`). 그림 만들기가 이 파일에 적힌 상태까지 끝났는지는 아래 메모 참고.
 - 제안만 하고 답을 못 받은 것: 3번 앞모습 입이 살짝 벌어져 보임(원하면 `REF`로 다른 장 선택).
-- 사용자가 아직 정하지 않은 것(예전 제안):
-  - 밤 어둡기 조절(지금 그대로 / 가장자리만 약하게 / 더 어둡게)
-  - 손글씨가 작은 폰에서 읽기 불편하면: 글씨 키우기 / 숫자만 또렷한 글꼴 / 내용은 보통 글꼴
-  - 보충쌤 그림을 같은 화풍으로, 5·7·8번 남학생 옷 통일
-- 확인하지 못한 것: 실제 휴대폰 화면, 2·3층 화면, 세로 명패, 가로 화면에서의 새 단서·퍼즐 디자인.
+- 사용자가 확정한 것(2026-11-29): 밤 어둡기는 지금 그대로, 작은 폰의 손글씨는 잘 보임, 3번 앞모습 입은 벌어져 보여도 됨(걸을 때 움직이지만 않으면 됨), 실제 폰·2·3층·가로 화면도 다 잘 보임.
+- 확인하지 못한 것: 실제 서버 지연·동시 접속 한도·학교 와이파이(가짜 Firebase로만 시험).
 
 ## 8. 겪은 문제와 배운 것
 
