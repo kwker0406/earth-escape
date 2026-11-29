@@ -11,7 +11,7 @@ y0, y1 = min(b[1] for b in rot), max(b[3] for b in rot); s = 111 / (y1 - y0); U 
 frames = sorted((HERE / 'walk').glob(f'{src}_walk_{d}_*.png'), key=lambda p: int(p.stem.rsplit('_', 1)[1]))
 assert frames, f'걷기 프레임 없음: walk/{src}_walk_{d}_*.png'
 raw = [Image.open(p).convert('RGBA') for p in frames]
-if d in ('south', 'east'): raw = fix(raw)            # 입 뻐끔거림 막기(얼굴 아래 띠를 한 장으로 통일)
+if d in ('south', 'east'): raw = fix(raw, (src, d))  # 입 뻐끔거림·눈 음영 바뀜 막기(얼굴 띠를 한 장으로 통일)
 strip = Image.new('RGBA', (128 * U * len(frames), 128 * U), (0, 0, 0, 0))
 for i, f in enumerate(raw):
     f = f.resize((128 * 8, 128 * 8), Image.NEAREST).convert('RGBa')

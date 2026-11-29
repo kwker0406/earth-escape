@@ -1,8 +1,11 @@
 # PixelLab V3 걷기는 장마다 다시 그려서 입이 열렸다 닫혔다 함(뻐끔거림)
 # → 얼굴 아래쪽 띠(코·입, 눈 아래~턱 위)를 입이 가장 작게 닫힌 장에서 가져와 모든 장에 붙임. 눈 깜빡임은 그대로 둠
 # walkfit.py가 앞·옆 방향에서 부름. 원본 프레임 파일은 바꾸지 않음
+# EYE: 기준 장에서 두 눈 모양이 다른 경우, 화면 왼쪽 눈(x0~x1, y0~y1)을 거울축(ax: x → ax - x)으로 뒤집어 오른쪽 눈에 덮음
+REF = {('shaggy', 'south'): 0}                              # 기준 장을 직접 고른 경우(5번: 자동으로 고른 장이 찡그린 입)
+EYE = {('buzz', 'south'): (6, (52, 60), (42, 49), 127)}   # 7번: 오른쪽 눈에 큰 흰 덩어리·빨간 점 → 왼쪽 눈을 뒤집어 씀
 from PIL import Image, ImageChops
-BAND = 0.20   # 턱에서 머리 높이(정수리~턱)의 이 비율만큼 위까지가 입 띠(눈은 그 위)
+BAND = 0.45   # 턱에서 머리 높이(정수리~턱)의 이 비율만큼 위까지 = 눈·코·입이 든 얼굴 띠
 def skin(c): return c[3] and c[0] > 180 and c[0] > c[2] + 30 and c[1] > 120
 def face(f):
     """머리 부분의 피부 덩어리(20칸 이상) 중 가장 아래로 내려온 것 = 턱까지 이어진 얼굴(안경테가 이마·뺨을 나눠도 됨). {y: (x0, x1)}"""
@@ -20,8 +23,9 @@ def face(f):
     for x, y in best: a, b = rows.get(y, (x, x)); rows[y] = (min(a, x), max(b, x))
     return rows
 def band(f):
-    rows = face(f); ys = sorted(rows); top = ys[-1] - (ys[-1] - f.getbbox()[1]) * BAND
-    return {(x, y) for y in ys if top <= y < ys[-1] for x in range(rows[y][0] + 1, rows[y][1])}  # 턱 윤곽·옆 윤곽은 빼고
+    rows = face(f); ys = sorted(rows); top = int(ys[-1] - (ys[-1] - f.getbbox()[1]) * BAND)
+    wide = max(rows.values(), key=lambda r: r[1] - r[0])            # 안경테에 끊긴 눈 줄은 얼굴의 가장 넓은 폭을 씀
+    return {(x, y) for y in range(top, ys[-1]) for x in range(rows.get(y, wide)[0] + 1, rows.get(y, wide)[1])}  # 턱 윤곽·옆 윤곽은 빼고
 def shift(ref, f):
     x0, y0, x1, y1 = f.getbbox(); box = (x0, y0, x1, y0 + int((y1 - y0) * 0.5)); best = None
     for dy in range(-4, 5):
@@ -30,10 +34,16 @@ def shift(ref, f):
             d = sum(ImageChops.difference(s.crop(box), f.crop(box)).convert('L').get_flattened_data())
             if best is None or d < best[0]: best = (d, dx, dy)
     return best[1:]
-def fix(frames):
+def fix(frames, key=None):
     bands = [band(f) for f in frames]
     open_px = [sum(not skin(f.getpixel(p)) for p in b) for f, b in zip(frames, bands)]
     r = sorted(range(len(frames)), key=lambda i: open_px[i])[(len(frames) - 1) // 2]   # 입 크기가 중간(조금 작은 쪽)인 장: 크게 벌린 입·입이 안 보이는 장을 피함
+    if key in REF: r = REF[key]
+    if key in EYE:
+        r, (x0, x1), (y0, y1), ax = EYE[key]; ref = frames[r].copy(); src = frames[r].load()
+        for y in range(y0, y1):
+            for x in range(x0, x1): ref.putpixel((ax - x, y), src[x, y])
+        frames = frames[:r] + [ref] + frames[r + 1:]
     ref, out = frames[r], []
     rp = ref.load()
     for i, f in enumerate(frames):
