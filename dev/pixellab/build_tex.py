@@ -46,3 +46,9 @@ for i, nm in enumerate(ICONS):
     im = Image.open(f"{ENV}/u{i:02d}.png").convert("RGBA"); im = im.crop(im.getbbox())
     s = 24 / max(im.width, im.height); sm = box(im, max(1, round(im.width * s)), max(1, round(im.height * s)))
     cv = Image.new("RGBA", (24, 24), (0, 0, 0, 0)); cv.paste(sm, ((24 - sm.width) // 2, (24 - sm.height) // 2), sm); cv.save(f"{OUT}/ic_{nm}.png")
+
+ICONS2 = ["statue", "board", "thermo", "speaker", "mute", "question", "cross", "door", "flask", "bubble", "zzz", "frame", "card", "hand", "megaphone", "stairs"]
+for i, nm in enumerate(ICONS2):
+    im = Image.open(f"{ENV}/v{i:02d}.png").convert("RGBA"); im = im.crop(im.getbbox())
+    s = 24 / max(im.width, im.height); sm = box(im, max(1, round(im.width * s)), max(1, round(im.height * s)))
+    cv = Image.new("RGBA", (24, 24), (0, 0, 0, 0)); cv.paste(sm, ((24 - sm.width) // 2, (24 - sm.height) // 2), sm); cv.save(f"{OUT}/ic_{nm}.png")

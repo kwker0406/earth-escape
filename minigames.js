@@ -42,11 +42,19 @@ export function open({ el, box, kind, seed, onWin, onClose }) {
   if (kind === "wire") { // 3×4칸. 왼쪽 가운데 🔋 → 오른쪽 가운데 💡. 칸을 눌러 90°씩 돌림. 연결 = 비트(위1 오른쪽2 아래4 왼쪽8)
     const { grid, lit, rot } = wireBoard(r);
     const CH = { 5: "┃", 10: "━", 3: "┗", 6: "┏", 12: "┓", 9: "┛" };
+    const tile = (v, on) => { // 16×16 도트 전선 조각: 어두운 윤곽 + 구리색(켜지면 노란색)
+      const c = document.createElement("canvas"); c.width = c.height = 16; const t = c.getContext("2d");
+      const draw = (col, e) => { t.fillStyle = col; t.fillRect(6 - e, 6 - e, 4 + 2 * e, 4 + 2 * e);
+        if (v & 1) t.fillRect(6 - e, 0, 4 + 2 * e, 6); if (v & 2) t.fillRect(10, 6 - e, 6, 4 + 2 * e); if (v & 4) t.fillRect(6 - e, 10, 4 + 2 * e, 6); if (v & 8) t.fillRect(0, 6 - e, 6, 4 + 2 * e); };
+      t.fillStyle = "#14111c"; t.fillRect(0, 0, 16, 16); draw("#05040a", 1); draw(on ? "#ffd84a" : "#a87a4a", 0);
+      t.fillStyle = on ? "#fff3a0" : "#d6a874"; t.fillRect(6, 6, 1, 1); if (v & 1) t.fillRect(6, 0, 1, 6); if (v & 8) t.fillRect(0, 6, 6, 1); if (v & 2) t.fillRect(10, 6, 6, 1); if (v & 4) t.fillRect(6, 10, 1, 6);
+      return c.toDataURL();
+    };
     const draw = () => {
       const L = lit(grid);
       box.replaceChildren(...head(), el("p", { className: "sub", textContent: "책상 서랍에 손전등 전구가 달려 있다. 전선 조각을 눌러 돌려서 🔋에서 💡까지 이어 보자." }),
         el("div", { className: "wires" }, ...grid.flatMap((row, yy) => [el("span", { textContent: yy === 1 ? "🔋" : "" }),
-          ...row.map((v, xx) => el("button", { className: "wire" + (L.on.has(xx + "," + yy) ? " on" : ""), textContent: CH[v] ?? "╋", ariaLabel: `전선 ${yy + 1}행 ${xx + 1}열 돌리기`,
+          ...row.map((v, xx) => el("button", { className: "wire" + (L.on.has(xx + "," + yy) ? " on" : ""), textContent: CH[v] ?? "╋", style: `--wt:url(${tile(v, L.on.has(xx + "," + yy))})`, ariaLabel: `전선 ${yy + 1}행 ${xx + 1}열 돌리기`,
             onclick: () => { grid[yy][xx] = rot(grid[yy][xx]); lit(grid).done ? win("💡 불이 켜졌다! 서랍 바닥에 뭔가 적혀 있다.") : draw(); } })),
           el("span", { className: "bulb" + (L.done ? "" : " off"), textContent: yy === 1 ? "💡" : "" })])));
     };
@@ -54,15 +62,21 @@ export function open({ el, box, kind, seed, onWin, onClose }) {
   }
 
   // picture: 3×3 조각을 두 개씩 눌러 자리를 바꿔 원래 그림으로
-  const N = 3, P = 80, src = document.createElement("canvas"); src.width = src.height = N * P;
-  const g = src.getContext("2d"), sky = g.createLinearGradient(0, 0, 0, N * P); sky.addColorStop(0, "#1b2a5a"); sky.addColorStop(1, "#6fa8dc");
-  g.fillStyle = sky; g.fillRect(0, 0, N * P, N * P);
-  g.fillStyle = "#ffd84a"; g.beginPath(); g.arc(45, 45, 30, 0, Math.PI * 2); g.fill();                    // 태양
-  g.fillStyle = "#2e7dd1"; g.beginPath(); g.arc(150, 155, 62, 0, Math.PI * 2); g.fill();                  // 지구
-  g.fillStyle = "#4caf50"; g.beginPath(); g.ellipse(130, 135, 26, 18, 0.6, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(178, 178, 20, 12, -0.4, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = "#ffffffaa"; g.lineWidth = 6; g.beginPath(); g.arc(150, 155, 78, 0, Math.PI * 2); g.stroke(); // 대기
-  g.strokeStyle = "#ff8a3d"; g.lineWidth = 5; g.beginPath(); g.moveTo(70, 60); g.lineTo(115, 105); g.stroke(); // 들어오는 햇빛
-  g.fillStyle = "#fff"; g.font = "bold 26px sans-serif"; g.fillText("CO₂", 160, 60); g.fillText("CH₄", 20, 225);
+  const N = 3, P = 24, S = N * P, src = document.createElement("canvas"); src.width = src.height = S; // 도트 그림: 72×72를 한 칸씩 직접 찍음(번짐 없음)
+  const g = src.getContext("2d"), BANDS = ["#1b2a5a", "#223a73", "#2c4c8c", "#3a62a3", "#4c7ab8", "#5f90c8", "#6fa8dc"], px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+  const FONT = { C: "111100100100111", O: "111101101101111", H: "101101111101101", 2: "111001111100111", 4: "101101111001001" };
+  const word = (s, x0, y0) => [...s].forEach((ch, k) => [...FONT[ch]].forEach((v, i) => v === "1" && px(x0 + k * 4 + (i % 3), y0 + Math.floor(i / 3), "#fff")));
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const d = (cx, cy) => Math.hypot(x - cx, y - cy);
+    let c = BANDS[Math.min(6, Math.floor(y / S * 7))];
+    if (d(15, 15) < 9) c = d(15, 15) < 7 ? "#ffd84a" : "#e6a92a";                                    // 태양
+    if (d(50, 52) < 25.5 && d(50, 52) >= 22.5) c = "#cfe4ff";                                          // 대기
+    if (d(50, 52) < 19) c = d(50, 52) < 17 ? "#2e7dd1" : "#1f5ea8";                                    // 지구
+    if (Math.hypot((x - 43) / 8, (y - 45) / 5) < 1 || Math.hypot((x - 58) / 6, (y - 59) / 4) < 1) c = "#4caf50"; // 땅
+    if (Math.abs(x - 23 - (y - 19)) < 1.6 && x > 22 && x < 38) c = "#ff8a3d";                         // 들어오는 햇빛
+    px(x, y, c);
+  }
+  word("CO2", 50, 6); word("CH4", 6, 62);
   const pieces = Array.from({ length: N * N }, (_, i) => { const c = document.createElement("canvas"); c.width = c.height = P; c.getContext("2d").drawImage(src, (i % N) * P, Math.floor(i / N) * P, P, P, 0, 0, P, P); return c.toDataURL(); });
   let order; do order = shuffle([...Array(N * N).keys()], r); while (order.filter((v, i) => v === i).length > 1); // 제자리 조각은 많아야 1개
   let sel = null;
