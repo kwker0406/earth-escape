@@ -300,6 +300,16 @@
   .ic.i-statue { background-image:url("art/tex/ic_statue.png"); }
   .ic.i-thermo { background-image:url("art/tex/ic_thermo.png"); }
   .ic.i-zzz { background-image:url("art/tex/ic_zzz.png"); }
+  /* ═══ 도트 틀: 9분할 테두리 그림(art/ui, dev/pixellab/ui_frames.py)으로 칠판 나무틀·종이·창틀을 계단 모서리로 ═══ */
+  .board, .paper:not(.whisper), .pzc, .card { image-rendering:pixelated; box-sizing:border-box; }
+  .board { border:12px solid transparent !important; border-bottom-width:18px !important; border-image:url(art/ui/board.png) 6 6 9 6 fill / 12px 12px 18px 12px !important;
+    background:none !important; box-shadow:none !important; filter:drop-shadow(0 4px 0 #000b); padding:8px 12px; }
+  .paper:not(.whisper) { border:6px solid transparent !important; box-shadow:none !important; filter:drop-shadow(4px 4px 0 #000a); background-clip:padding-box !important; padding:11px 11px 9px; }
+  .paper.note { border-image:url(art/ui/paper_note.png) 3 / 6px !important; } .paper.index { border-image:url(art/ui/paper_index.png) 3 / 6px !important; }
+  .paper.sketch { border-image:url(art/ui/paper_sketch.png) 3 / 6px !important; } .paper.form { border-image:url(art/ui/paper_form.png) 3 / 6px !important; }
+  .paper.label { border-image:url(art/ui/paper_label.png) 3 / 6px !important; } .paper.plaque { border-image:url(art/ui/paper_plaque.png) 3 / 6px !important; }
+  .pzc, .card { border:8px solid transparent !important; border-image:url(art/ui/panel.png) 4 fill / 8px !important; background:none !important; box-shadow:none !important; padding:3px 5px; }
+  .paper::before { background:#e9d98a !important; border:2px solid #8a7a3a; opacity:1; }
 </style>
 </head>
 <body>
@@ -1368,7 +1378,8 @@ function drawChar(o, av, nick, cx, cy, mine) {
 {
   const ICM = {"🔍": "magnifier", "🎒": "bag", "🔒": "lock", "🔓": "unlock", "🗺": "map", "💡": "bulb", "🔋": "battery", "🧩": "puzzle", "✨": "star", "🔑": "key", "✅": "check", "📝": "note", "✏": "note", "📋": "note", "📜": "note", "🎲": "drawer", "🗿": "statue", "🧑‍🏫": "board", "🌡": "thermo", "🔊": "speaker", "🔇": "mute", "❔": "question", "🤔": "question", "❌": "cross", "🚪": "door", "🧪": "flask", "💬": "bubble", "💭": "bubble", "💤": "zzz", "🖼": "frame", "🃏": "card", "✋": "hand", "📢": "megaphone", "🪜": "stairs", "🔦": "flashlight", "🔐": "lock", "🗂": "drawer", "🗄": "drawer", "🔖": "note", "📎": "note", "📖": "note", "✎": "note"}, RE = /(🔍|🎒|🔒|🔓|🗺|💡|🔋|🧩|✨|🔑|✅|📝|✏|📋|📜|🎲|🗿|🧑‍🏫|🌡|🔊|🔇|❔|🤔|❌|🚪|🧪|💬|💭|💤|🖼|🃏|✋|📢|🪜|🔦|🔐|🗂|🗄|🔖|📎|📖|✎)\uFE0F?/, REG = new RegExp(RE.source, "g");
   const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "OPTION", "TITLE", "INPUT"]);
-  const fix = t => { if (!t.parentNode || SKIP.has(t.parentNode.nodeName) || t.parentNode.classList?.contains("ic") || !RE.test(t.data)) return;
+  const fix = t => { if (t.data.includes("✎") && /✎\s*(✏|📝|📋|📜)/.test(t.data)) t.data = t.data.replace(/✎\s*(?=(✏|📝|📋|📜))/g, ""); // 연필이 두 번 나오지 않게
+    if (!t.parentNode || SKIP.has(t.parentNode.nodeName) || t.parentNode.classList?.contains("ic") || !RE.test(t.data)) return;
     const f = document.createDocumentFragment(); let last = 0; t.data.replace(REG, (m, e, at) => { f.append(t.data.slice(last, at)); const s = document.createElement("span"); s.className = "ic i-" + ICM[e]; s.textContent = m; f.append(s); last = at + m.length; });
     f.append(t.data.slice(last)); t.replaceWith(f); };
   const sweep = root => { if (root.nodeType === 3) return fix(root); if (root.nodeType !== 1 || root.classList.contains("ic")) return;

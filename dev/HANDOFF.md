@@ -214,3 +214,4 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 ## 도트 UI·필드 단서 (추가)
 - 필드 단서: `art/tex/clue_0..15.png`(PixelLab 16종, `build_tex.py`의 `clue()`로 18px→32px 캔버스). `index.html`의 `clueMark`가 칸 해시로 고르고 `pixStar`(네모 점 별빛)를 얹음. 칠판 "B"는 분필 점, 온도계 "Y"는 별빛만. `tiles.js`가 `tex`를 export.
 - UI: 갤무리11(`fonts/galmuri11*.woff2`, OFL) + `<style>` 맨 끝 "도트 UI" 블록(모서리 0, 그라데이션·번짐 제거, 3칸 테두리, 단단한 그림자, `!important`로 앞 규칙을 덮음). 이모지 아이콘은 그대로(도트 아이콘 교체는 다음 버전).
+- 도트 틀: `dev/pixellab/ui_frames.py` → `art/ui/*.png`(칠판 나무틀·종이 6종·어두운 창틀 9분할). CSS는 `index.html` `<style>` 끝 "도트 틀" 블록(border-image + drop-shadow). 이모지→도트 아이콘은 `index.html` 맨 끝 MutationObserver(`ICM` 표 + `art/tex/ic_*.png` 32종, `build_tex.py`).
