@@ -257,6 +257,12 @@
   /* 가방·알림 카드 */
   #bag summary { font-family:var(--px); } .pzc summary b { font-weight:700; }
   .modal { background:#0d0b14fa !important; background-image:repeating-linear-gradient(0deg, #ffffff06 0 2px, transparent 2px 4px) !important; }
+  /* 가방 제목 막대: 창 안쪽 여백만큼 위로 붙여 스크롤 때 글이 막대 위로 비치지 않게 */
+  .modal > .bar { top:calc(-1 * max(20px, env(safe-area-inset-top))); background:#16131f; }
+  /* 해결한 퍼즐: 종이 전체를 흐리게 하면 탁한 회색이 됨 → 제목줄만 흐리게 */
+  .pzc.done { opacity:1; } .pzc.done > summary { opacity:.6; }
+  /* 출석부 '보충' 도장이 글자를 덮지 않게 아래 여백 */
+  .paper.form { padding-bottom:54px; }
 </style>
 </head>
 <body>
@@ -654,7 +660,7 @@ function openBoard() {
   const d = new Date(net.serverNow()), h = [...room].reduce((t, ch) => t + ch.charCodeAt(0), me.f);
   const lines = [`${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})  ${room}`, "통합과학 — 지구 환경의 변화", BOARD_LINES[h % BOARD_LINES.length]];
   $("pz").replaceChildren(el("button", { className: "close", textContent: "닫기 ✕", onclick: closeModal }), el("h2", { textContent: `🧑‍🏫 ${room} 칠판` }),
-    el("div", { className: "board" }, ...lines.map(t => el("p", { textContent: t })), ...clues.map(c => el("p", { className: "clue", textContent: "✎ " + c.t }))),
+    el("div", { className: "board" }, ...lines.map(t => el("p", { textContent: t })), ...clues.map(c => el("p", { className: "clue", textContent: (/^\s*[✎✏]/.test(c.t) ? "" : "✎ ") + c.t }))),
     el("p", { className: "sub", textContent: clues.length ? `📜 칠판에서 단서 ${clues.length}장을 찾았다! 🎒에 적어 두었어요` : "특별한 건 없어 보인다…" }));
   $("pz").classList.add("on"); drawKey = "";
 }
@@ -1276,16 +1282,19 @@ function clueMark(ctx, ch, x, y, k, h, tx, ty) { // 도트 단서: 책상 위 �
   if (ch === "B") { // 칠판: 판 위에 분필로 쓴 손글씨 줄(노란 분필). 가로 칠판은 위쪽 벽 앞면, 세로 칠판은 이 칸 안
     const isB = (dx, dy) => MAP[ty + dy]?.[tx + dx] === "B", hz = (isB(-1, 0) || isB(1, 0)) && !isB(0, -1) && !isB(0, 1);
     const ox = x - T / 2, oy = hz ? y - T * 1.5 : y - T / 2; // 글씨를 쓸 칸의 왼쪽 위(가로 칠판은 위쪽 벽 칸)
-    const rows = hz ? [[14, 14], [19, 10], [24, 13]] : [[9, 11], [15, 8], [21, 12]], x0 = hz ? 6 : 6;
-    rows.forEach(([ry, w], r) => { // 짧은 획을 이어 단어처럼: 획 2~4점, 사이 1점 띄움, 가끔 한 점 흔들림
+    const rows = hz ? [[14, 14], [19, 10], [24, 13]] : [[8, 17], [12, 13], [16, 16]], x0 = hz ? 6 : 6; // 글줄은 칠판의 긴 쪽으로(세로 칠판은 위아래로)
+    rows.forEach(([ry, w], r) => { // 짧은 획을 이어 단어처럼: 획 3~5점, 사이 1점 띄움, 가끔 한 점 흔들림
       let c = x0 + (h + r) % 3, i = 0;
-      while (c < x0 + w) { const len = 3 + ((h >> (i + r)) & 1) * 2, dy = ((h >> (i + 2 * r)) & 3) === 0 ? 1 : 0;
+      while (c < x0 + w) { const len = 3 + ((h >> (i + r)) & 1) * 2, dy = ((h >> (i + 2 * r)) & 3) === 0 ? 1 : 0, L = Math.max(1, q(len)), t = Math.max(2, q(2)); // 획 두께 2점: 어두운 판에서도 보이게
         ctx.fillStyle = r === 1 ? "#f4e9a4" : "#eef4ee";
-        ctx.fillRect(ox + q(c), oy + q(ry + dy), Math.max(1, q(len)), Math.max(1, q(1))); c += len + 1; i++; }
+        if (hz) ctx.fillRect(ox + q(c), oy + q(ry + dy), L, t); else ctx.fillRect(ox + q(ry + dy), oy + q(c), t, L);
+        c += len + 1; i++; }
     });
   } else { // 책상 위: 단서 종류(16가지)를 칸마다 다르게
-    const img = tex("clue_" + (Math.abs(h) % 16));
-    if (img) { ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fillRect(x - q(8), y + q(8), q(16), q(2)); ctx.drawImage(img, x - T / 2, y - T / 2 - q(1), T, T); }
+    const MEMO = [0, 1, 2, 9, 13], hh = Math.abs(h); // 이젤 위에는 쪽지·메모만, 구겨진 종이(7)는 책상·바닥에만
+    const img = tex("clue_" + (ch === "E" ? MEMO[hh % MEMO.length] : hh % 16));
+    if (img && ch === "E") { const s = Math.round(T * 0.72); ctx.drawImage(img, Math.round(x - s / 2), Math.round(y - T * 0.5), s, s); } // 이젤 캔버스에 붙은 쪽지
+    else if (img) { const s = Math.abs(h) % 16 === 7 ? Math.round(T * 0.78) : T; ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fillRect(x - q(8), y + q(8), q(16), q(2)); ctx.drawImage(img, Math.round(x - s / 2), Math.round(y + T / 2 - s - q(2)), s, s); } // 구겨진 종이는 작게
     else { ctx.fillStyle = "#e9dfc2"; ctx.fillRect(x - q(5), y - q(7), q(10), q(14)); ctx.fillStyle = "#4a4236"; for (let i = 0; i < 3; i++) ctx.fillRect(x - q(3), y - q(4) + q(i * 3), q(6), q(1)); }
   }
   pixStar(ctx, x + q(8), y - q(9), 2 + pulse * 2, u);
