@@ -6,6 +6,9 @@ const ART_NAMES = ["hunters", "mona", "parliament", "pearl", "scream", "ssireum"
 let artCb = () => {};
 export const onArt = cb => { artCb = cb; }; // 갤러리 그림을 불러올 때마다 알림 → 화면을 다시 그리게
 const artImg = i => ART[i] ??= Object.assign(new Image(), { onload: () => artCb(), src: `art/${ART_NAMES[i]}.jpg` }); // 갤러리가 처음 보일 때 불러옴(첫 화면 로딩을 늦추지 않게)
+// PixelLab으로 만든 그림(art/tex/*.png, dev/pixellab 참고). 아직 못 불러왔으면 null → 코드로 그린 기본 그림을 쓰고, 불러온 뒤 다시 그린다
+const TEX = {};
+const tex = n => { const t = TEX[n] ??= Object.assign(new Image(), { onload: () => artCb(), src: `art/tex/${n}.png` }); return t.complete && t.naturalWidth ? t : null; };
 const inGallery = (f, x, y) => (AREAS[f] ?? []).some(a => x >= a.x0 && x <= a.x1 && y >= a.y0 && y <= a.y1);
 const WALL = "#", BOUND = "#+Gabcr", FURN = "DBTLHPEUFNOAwpIgqexoh"; // P 컴퓨터 책상 E 이젤 U 좌대 F 전시 패널 N 침대 O 복사기 A 그림 더미
 const hash = (x, y) => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
@@ -84,8 +87,9 @@ function floor(kind, v, sh) { // v: 무늬 변화(0~3), sh: 그림자(1 위쪽 �
   });
 }
 
-function wall(face, edge, maze) { // face: 아래가 트여 앞면이 보임, edge: 트인 쪽(1 위 2 오른쪽 4 아래 8 왼쪽)
-  return art(`W${face}${edge}${maze}`, (r) => {
+function wall(face, edge, maze, v = 0) { // face: 아래가 트여 앞면이 보임, edge: 트인 쪽(1 위 2 오른쪽 4 아래 8 왼쪽)
+  const tw = !maze && face ? tex("wall_" + v) : null;
+  return art(`W${face}${edge}${maze}${tw ? v : "x"}`, (r, g) => {
     const top = maze ? "#2e2620" : "#2a2440", rim = maze ? "#4a3e33" : "#4b4468";
     r(0, 0, 32, 32, top);
     if (edge & 1) r(0, 0, 32, 2, rim); if (edge & 8) r(0, 0, 2, 32, rim); if (edge & 2) r(30, 0, 2, 32, rim);
@@ -94,6 +98,7 @@ function wall(face, edge, maze) { // face: 아래가 트여 앞면이 보임, ed
       r(0, 10, 32, 22, "#4a3e33"); for (let i = 0; i < 6; i++) r((i * 11) % 28, 12 + (i * 7) % 16, 6, 4, i & 1 ? "#3e332a" : "#56493c");
       r(0, 10, 32, 1, "#62533f"); return;
     }
+    if (tw) { g.imageSmoothingEnabled = false; g.drawImage(tw, 0, 8); r(0, 8, 32, 1, rim); return; } // PixelLab 벽 앞면
     r(0, 8, 32, 1, rim);                // 벽 윗면 모서리
     r(0, 9, 32, 13, "#ddd3bd");         // 회벽
     r(0, 9, 32, 1, "#efe6d2");
@@ -149,13 +154,22 @@ function desk(m, teacher) { // 교탁·큰 실험 책상. m: 같은 가구가 �
   });
 }
 
-function board(m, v) { // 칠판: 나무 틀 + 짙은 초록 판 + 분필 글씨 + 분필 받침. 이어진 쪽으로 길게, 칸마다 글씨가 다름
-  return art(`B${m}${v}`, (r, g) => {
+function board(m, v) {
+  const tb = tex("board_" + [0, 1, 2][v]); // 칠판: 나무 틀 + 짙은 초록 판 + 분필 글씨 + 분필 받침. 이어진 쪽으로 길게, 칸마다 글씨가 다름
+  return art(`B${m}${v}${tb ? 1 : 0}`, (r, g) => {
     const vert = (m & 5) || !(m & 10), n = m & 1, s2 = m & 4, e = m & 2, w = m & 8;
     if (!vert) { g.translate(S, 0); g.rotate(Math.PI / 2); } // 가로 칠판은 세로 칠판을 돌려서
     const a = vert ? n : e, b = vert ? s2 : w;                 // 칠판의 두 끝(이어지면 틀 없음). 돌리면 오른쪽 끝이 위로 감
     const y0 = a ? 0 : 3, y1 = b ? 32 : 29;
     r(4, y0, 4, y1 - y0, "rgba(0,0,0,0.25)");                   // 벽에 진 그림자
+    if (tb) { // PixelLab 칠판: 윗끝·아랫끝 틀은 그대로, 가운데는 되풀이
+      g.imageSmoothingEnabled = false; const h = tb.height, L = h - 16; let y = y0;
+      if (!a) { g.drawImage(tb, 0, 0, 22, 8, 6, y, 22, 8); y += 8; }
+      const yEnd = y1 - (b ? 0 : 8);
+      while (y < yEnd) { const hh = Math.min(L, yEnd - y); g.drawImage(tb, 0, 8, 22, hh, 6, y, 22, hh); y += hh; }
+      if (!b) g.drawImage(tb, 0, h - 8, 22, 8, 6, yEnd, 22, 8);
+      return;
+    }
     r(6, y0, 18, y1 - y0, "#7a5230"); r(6, y0, 1, y1 - y0, "#4a2e16"); r(23, y0, 1, y1 - y0, "#4a2e16"); // 나무 틀
     if (!a) { r(6, y0, 18, 3, "#7a5230"); r(6, y0, 18, 1, "#a8784a"); }
     if (!b) r(6, y1 - 3, 18, 3, "#7a5230");
@@ -248,7 +262,7 @@ const thermo = v => art("Y" + v, (r) => {
 });
 
 // 조각상(조소 1실): 받침대 위 석고 두상(곱슬머리·이마·눈두덩·코·귀). 빛은 왼쪽 위 → 오른쪽 면이 그늘. 밀 수 있게 받침대 옆면을 진하게
-export const statue = () => art("Q", (r) => {
+const statue0 = () => art("Q", (r) => {
   const W = "#f3efe6", L = "#ffffff", M = "#d9d2c4", Dk = "#b3aa99", X = "#8f8676";
   r(6, 28, 21, 3, "rgba(0,0,0,0.3)");                                                        // 그림자
   r(8, 23, 16, 6, "#8a8378"); r(8, 23, 16, 1, "#b3ab9f"); r(8, 27, 16, 2, "#5e584f");        // 받침대
@@ -262,6 +276,9 @@ export const statue = () => art("Q", (r) => {
   r(15, 11, 2, 5, L); r(16, 14, 2, 2, Dk);                                                   // 콧등·콧망울 그늘
   r(14, 17, 4, 1, Dk); r(14, 16, 4, 1, M);                                                   // 입술
 });
+
+// PixelLab 물건 그림을 한 칸으로. 못 불러왔으면 null → 코드로 그린 기본 그림
+const texTile = (key, name) => { const t = tex(name); return t ? art(key + "t", (r, g) => { g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0); }) : null; };
 // 조소 2실 미로 벽에 쓰는 물건 14가지(r로 그림. 밑바닥이 y=19쯤)
 const ITEMS = [
   r => { const W = "#f1ede4", M = "#d5cdbe", D = "#a79e8c"; r(11, 16, 10, 3, M); r(13, 12, 6, 5, W); r(17, 12, 2, 5, D);            // 석고 두상
@@ -304,7 +321,7 @@ const junk = (m, v, h) => art(`w${m}_${v}_${h & 15}`, (r) => {
   if (!(m & 2) && (h & 2)) CLUTTER[(h >> 9) % 6](r, 0, 23);                              // 가끔 왼쪽 발치에도
 });
 // 작품 보관실: 아무렇게나 기대 세우고 쌓아 둔 캔버스·액자(v로 모양을 바꿈)
-const pile = v => art("A" + v, (r) => {
+const pile0 = v => art("A" + v, (r) => {
   r(3, 27, 27, 3, "rgba(0,0,0,0.28)");
   const cv = [["#f4efe4", "#c95a4a"], ["#e9dcc0", "#4a7ac9"], ["#f0e6d6", "#5a8a4a"], ["#d9b04a", "#2c4a6e"]];
   const at = [[[3, 10, 14, 17], [12, 6, 16, 21], [7, 15, 18, 13]], [[4, 4, 12, 24], [14, 9, 15, 19], [9, 18, 20, 10]], [[6, 8, 20, 12], [3, 16, 13, 12], [15, 14, 14, 14]]][v % 3];
@@ -316,20 +333,20 @@ const monitor = () => art("PM", (r) => { // 컴퓨터 책상 위: 모니터 + �
   r(9, 3, 14, 10, "#2b2f3a"); r(10, 4, 12, 8, "#4f86c6"); r(10, 4, 12, 2, "#7fb0e6"); r(15, 13, 2, 3, "#2b2f3a"); r(12, 15, 8, 1, "#2b2f3a");
   r(9, 17, 14, 3, "#e4e4e8"); for (let x = 10; x < 22; x += 2) r(x, 18, 1, 1, "#9a9aa4");
 });
-const easel = () => art("E", (r) => { // 이젤 + 그리다 만 캔버스
+const easel0 = () => art("E", (r) => { // 이젤 + 그리다 만 캔버스
   r(8, 28, 17, 3, "rgba(0,0,0,0.25)");
   r(9, 6, 2, 22, "#8a5a2e"); r(21, 6, 2, 22, "#8a5a2e"); r(15, 4, 2, 24, "#6e4520");     // 다리
   r(7, 20, 18, 2, "#6e4520");                                                            // 받침
   r(8, 4, 16, 16, "#f4efe4"); r(8, 4, 16, 1, "#c9c0ae"); r(8, 19, 16, 1, "#c9c0ae");      // 캔버스
   r(11, 9, 6, 5, "#c95a4a"); r(15, 11, 5, 4, "#4a7ac9"); r(11, 15, 9, 1, "#5a8a4a");      // 그림
 });
-const plinth = () => art("U", (r) => { // 좌대 위 석고 정육면체·구(정물)
+const plinth0 = () => art("U", (r) => { // 좌대 위 석고 정육면체·구(정물)
   r(7, 27, 19, 3, "rgba(0,0,0,0.25)");
   r(8, 17, 16, 11, "#f1ede6"); r(8, 17, 16, 2, "#ffffff"); r(8, 26, 16, 2, "#c8c1b5");    // 좌대
   r(10, 9, 8, 8, "#e9e4da"); r(10, 9, 8, 1, "#ffffff"); r(17, 9, 1, 8, "#c9c2b5");        // 정육면체
   r(18, 10, 5, 5, "#f4f1ea"); r(19, 10, 3, 1, "#ffffff"); r(22, 11, 1, 3, "#c9c2b5");     // 구
 });
-const panel = () => art("F", (r) => { // 전시 패널(그림 액자)
+const panel0 = () => art("F", (r) => { // 전시 패널(그림 액자)
   r(6, 28, 21, 3, "rgba(0,0,0,0.25)");
   r(8, 24, 2, 5, "#3a3a46"); r(22, 24, 2, 5, "#3a3a46");                                 // 다리
   r(4, 3, 24, 22, "#2e2a36"); r(6, 5, 20, 18, "#d9b04a"); r(7, 6, 18, 16, "#2c4a6e");     // 액자
@@ -353,7 +370,7 @@ const SCULPT = [
   r => { const G = "#8d9299", H = "#b3b8be", D = "#63686f"; r(10, 4, 12, 12, G); r(12, 2, 8, 2, G); r(10, 4, 5, 4, H); r(18, 6, 4, 10, D); r(14, 8, 4, 4, "#3a3d44"); r(15, 9, 2, 2, G); },
   r => { r(9, 2, 14, 14, "rgba(190,220,235,0.35)"); r(9, 2, 14, 1, "#e6f2f8"); r(9, 2, 1, 14, "#cfe3ee"); r(22, 2, 1, 14, "#9db8c6"); r(13, 8, 6, 7, "#e9e4d6"); r(12, 10, 8, 3, "#e9e4d6"); r(14, 6, 4, 2, "#3f6f9a"); r(13, 11, 6, 1, "#3f6f9a"); r(11, 4, 2, 5, "rgba(255,255,255,0.5)"); },
 ];
-const exhibit = v => art("UG" + v, (r) => {
+const exhibit0 = v => art("UG" + v, (r) => {
   r(6, 28, 21, 3, "rgba(0,0,0,0.3)");
   r(8, 16, 16, 13, "#e6e1d6"); r(8, 16, 16, 2, "#fbf8f1"); r(8, 27, 16, 2, "#b9b2a4"); r(22, 18, 2, 9, "#cfc8ba"); // 흰 좌대
   r(12, 22, 8, 3, "#3a3640"); r(13, 23, 6, 1, "#d9b04a");                                                          // 작품 이름표
@@ -422,11 +439,17 @@ const chair = () => art("h", (r) => { // 의자(위에서 본 모습)
 const FURN_M = (map, x, y, set) => [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]].reduce((m, [dx, dy, b]) => set.includes(map[y + dy]?.[x + dx]) ? m | b : m, 0);
 
 // 한 칸 그리기: 바닥 → 그 위의 물건(가구·계단·문) 순서
+export const statue = () => texTile("Q", "statue_0") || statue0();
+const plinth = () => texTile("U", "plinth") || plinth0();
+const panel = () => texTile("F", "panel") || panel0();
+const easel = () => texTile("E", "easel") || easel0();
+const pile = v => texTile("A" + v, "pile_" + (v & 1)) || pile0(v);
+const exhibit = v => texTile("UG" + v, ["statue_0", "statue_3", "statue_2", "statue_1", "statue_4"][v]) || exhibit0(v);
 export function drawTile(ctx, map, f, x, y, px, py, T) {
   const c = map[y][x], K = kindsOf(map, f), k = K.k[y * map[0].length + x], put = cv => ctx.drawImage(cv, px, py, T + 1, T + 1);
   if (c === WALL || c === "Y") { // Y = 벽에 걸린 온도계
     const isW = n => n === WALL || n === "Y", below = map[y + 1]?.[x], edge = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]].reduce((m, [dx, dy, b]) => { const n = map[y + dy]?.[x + dx]; return n && !isW(n) ? m | b : m; }, 0);
-    put(wall(below && !isW(below) && !BOUND.includes(below) ? 1 : 0, edge, f === 0 ? 1 : 0)); // 아래가 문이면(세로 벽의 문) 앞면 없음
+    put(wall(below && !isW(below) && !BOUND.includes(below) ? 1 : 0, edge, f === 0 ? 1 : 0, [0, 0, 0, 1, 0, 2, 0][hash(x, y) % 7])); // 아래가 문이면(세로 벽의 문) 앞면 없음
     if (c === "Y") put(thermo((x >> 3) & 1)); // 라운지 왼쪽(x 66) 온도계 A, 오른쪽(x 76) 온도계 B
     return;
   }

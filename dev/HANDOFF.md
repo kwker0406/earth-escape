@@ -203,3 +203,8 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 
 ## 2026-11-30 테스트 난이도(`level: "test"`)
 - 교사 화면 반 만들기·팀 난이도 목록에 '테스트'. 퍼즐은 어려움과 같음. 보충쌤 없음(`phaseAt`이 늘 rest), 조소 2실 상주 보충쌤·어둠 잡힘 없음(어둠 그리기도 끔), 열쇠 문·위층 계단 잠금 없음, 조각상은 지나다님, 책상 미니게임 없음. 캐릭터 걸음·맵 그림 확인용. `index.html`의 `isTest()`로 분기.
+
+## PixelLab 그림 (벽·칠판·조각상·좌대·액자 패널·이젤·작품 더미)
+- 원본: `dev/pixellab/env/` (o=물건 16, b=벽걸이 칠판 16, w=벽 앞면 16, 모두 64×64). PixelLab 사이트 Objects 페이지(Pro, 64px, 참고 이미지=기존 타일)로 3번 생성(30회 사용).
+- `python3 dev/pixellab/build_tex.py` → `art/tex/*.png`(32×32 줄임). tiles.js `tex()`/`texTile()`이 불러오고, 못 불러오면 코드로 그린 옛 그림(`*0` 함수)을 쓴다.
+- 바닥·문·책상·사물함·갤러리 그림 액자(framed)는 그대로. 벽은 변형 3종(해시로 섞임), 칠판은 v=0·1·2에 3종(깨끗/원자 그림/낡은 수식).
