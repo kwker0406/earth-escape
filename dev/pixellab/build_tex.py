@@ -39,4 +39,4 @@ def clue(name, out, target=18):
     sm = box(im, max(1, round(im.width * s)), max(1, round(im.height * s)))
     cv = Image.new("RGBA", (32, 32), (0, 0, 0, 0)); cv.paste(sm, ((32 - sm.width) // 2, (32 - sm.height) // 2), sm); cv.save(f"{OUT}/{out}.png")
 for i in range(16):
-    clue("k07p" if i == 7 else f"k{i:02d}", f"clue_{i}")
+    clue("p00", "clue_7", 28) if i == 7 else clue(f"k{i:02d}", f"clue_{i}")

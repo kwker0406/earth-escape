@@ -563,7 +563,7 @@ function tick() {
     : meta.state === "pause" ? "⏸ 잠깐 멈춤" : "🏁 게임 끝!";
   $("status").textContent = text; $("status").classList.toggle("on", !!text);
   const acts = actions(); $("actBtn").disabled = !acts.length; // 버튼 이름은 '조사' 그대로(할 일이 하나면 그 일을 바로)
-  $("actBtn").textContent = acts.length > 1 ? `🔍 조사 (${acts.length})` : acts[0]?.label.startsWith("🔓") ? "🔓 구출" : acts[0]?.label.startsWith("✋") ? "✋ 줍기" : acts[0]?.label.startsWith("📜") ? "🔍 조사" : acts[0]?.label.startsWith("🧑‍🏫") ? "🧑‍🏫 칠판" : acts[0]?.label.startsWith("🎲") ? "🎲 책상" : acts[0]?.label.startsWith("🗿") ? "🗿 되돌리기" : "🔍 조사";
+  $("actBtn").textContent = acts.length > 1 ? `🔍 조사 (${acts.length})` : "🔍 조사"; // 버튼 이름은 늘 조사 — 무엇을 할지는 누른 뒤 정함
   jailTick();
   // 물건을 가진 학생이 나가거나 내보내지면 떨어뜨림(물건이 사라져 진행이 막히지 않게). 팀 목록을 받은 뒤에만
   if (mates[me.uid]) for (const [id, v] of Object.entries(items)) {
@@ -1302,7 +1302,7 @@ function clueMark(ctx, ch, x, y, k, h, tx, ty) { // 도트 단서: 책상 위 �
     const MEMO = [0, 1, 2, 9, 13], hh = Math.abs(h); // 이젤 위에는 쪽지·메모만, 구겨진 종이(7)는 책상·바닥에만
     const img = tex("clue_" + (ch === "E" ? MEMO[hh % MEMO.length] : hh % 16));
     if (img && ch === "E") { const s = Math.round(T * 0.46); ctx.drawImage(img, Math.round(x - s / 2), Math.round(y - T * 0.36), s, s); } // 이젤 캔버스에 붙은 쪽지
-    else if (img) { const s = Math.abs(h) % 16 === 7 ? Math.round(T * 0.78) : T; ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fillRect(x - q(8), y + q(8), q(16), q(2)); ctx.drawImage(img, Math.round(x - s / 2), Math.round(y + T / 2 - s - q(2)), s, s); } // 구겨진 종이는 작게
+    else if (img) { const s = Math.abs(h) % 16 === 7 ? Math.round(T * 0.7) : T; ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fillRect(x - q(8), y + q(8), q(16), q(2)); ctx.drawImage(img, Math.round(x - s / 2), Math.round(y + T / 2 - s - q(2)), s, s); } // 구겨진 종이는 작게
     else { ctx.fillStyle = "#e9dfc2"; ctx.fillRect(x - q(5), y - q(7), q(10), q(14)); ctx.fillStyle = "#4a4236"; for (let i = 0; i < 3; i++) ctx.fillRect(x - q(3), y - q(4) + q(i * 3), q(6), q(1)); }
   }
   pixStar(ctx, x + q(8), y - q(9), 2 + pulse * 2, u);

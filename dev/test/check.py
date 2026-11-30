@@ -241,7 +241,7 @@ try:
             Object.assign(s.meta, { playedMs: firstAt(s.meta.seed) + 22100, startedAt: Date.now() }); // 괴물 쉬는 시간(구출 중에 잡히지 않게)
             for (const tm of Object.values(s.teams)) if (tm.progress) delete tm.progress.noise; // 어려움 깜짝 등장 기록도 지움
             fakeSet(db); }""")
-        set_pos(a, *gate_out); a.wait_for_function("document.getElementById('actBtn').textContent.includes('구출')", timeout=3000)
+        set_pos(a, *gate_out); a.wait_for_function("!document.getElementById('actBtn').disabled", timeout=3000)
         a.click("#actBtn"); c.wait_for_function("!document.getElementById('jail').classList.contains('on')", timeout=4000)
         cout = me_pos(c); print("rescued ->", cout)
         assert [cout["x"], cout["y"]] == gate_out and cout["jail"] == 0, "구출 실패"
@@ -270,7 +270,7 @@ try:
         print("dropped:", it(a)); assert it(a)["by"] is None and (it(a)["x"], it(a)["y"], it(a)["f"]) == (24, 56, 2), "내려놓기 실패"
         c.wait_for_timeout(300); step(c, "ArrowLeft"); c.wait_for_timeout(400)
         assert it(c)["by"] is None, "밟기만 했는데 주워짐"
-        c.wait_for_function("document.getElementById('actBtn').textContent.includes('줍기')", timeout=3000); c.click("#actBtn"); c.wait_for_timeout(400)
+        c.wait_for_function("!document.getElementById('actBtn').disabled", timeout=3000); c.click("#actBtn"); c.wait_for_timeout(400)
         assert it(c)["by"] == c.evaluate("sessionStorage.fakeuid"), "조사 버튼으로 줍기 실패"
         print("hand-over ✓")
         # ── 조소 2실(1층, 어두운 미로): 손전등 빛 3칸 밖이면 '시선' 경고 2초 → 1층 보충실 ──
@@ -397,7 +397,7 @@ try:
             if not mg: return
             for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
                 if MAPS[f][mg["y"] + dy][mg["x"] + dx] == ".": break
-            set_pos(g, mg["x"] + dx, mg["y"] + dy, f); g.wait_for_function("document.getElementById('actBtn').textContent.includes('🎲') || /조사 \\(/.test(document.getElementById('actBtn').textContent)", timeout=3000)
+            set_pos(g, mg["x"] + dx, mg["y"] + dy, f); g.wait_for_function("!document.getElementById('actBtn').disabled || /조사 \\(/.test(document.getElementById('actBtn').textContent)", timeout=3000)
             g.click("#actBtn")
             if g.locator("#pz h2", has_text="무엇을 할까").count(): g.locator("#pz .opt", has_text="🎲").first.click()
             ask = g.inner_text("#pz .ask"); ans = g.evaluate("([q]) => import('./minigames.js').then(m => m.NONSENSE.find(n => n[0] === q)[1])", [ask])
