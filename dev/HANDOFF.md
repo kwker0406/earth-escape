@@ -230,3 +230,4 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - 생성: `create-object` 사이트에서 **"Describe each item (16)" 스위치를 눌러 펼친 뒤** 16칸 입력(스위치를 안 누르면 설명이 무시되고 일반 아이콘이 나옴 — 10회 낭비한 적 있음). 원본 `dev/pixellab/env/x00~x15.png`(주의: w00~w15는 벽 원본이라 덮어쓰지 말 것).
 - `build_tex.py`의 ICONS3 → `ic_{siren,eyes→미사용,locker,globe,flag,scientist,stopwatch,hourglass,party,pause,steth,warn,ghost}.png`. 매핑: 😱 siren, 👀 ghost, 🫣 locker, 🌐 globe, 🏁 flag, 👨‍🔬 scientist, ⏱ stopwatch, ⏳ hourglass, 🎉 party, ⏸ pause, 🩺 steth, ⚠ warn.
 - 코드로 그린 시계는 제거.
+- #alert는 왼쪽에 붙이고 폭을 팀원 목록만큼 줄여(세로 54%, 가로 66%) 겹침을 없앰. 긴 문구는 두 줄로 접힘.

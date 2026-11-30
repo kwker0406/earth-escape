@@ -339,7 +339,9 @@
   .paper.whisper { border:6px solid transparent !important; border-image:url(art/ui/paper_whisper.png) 3 fill / 6px !important; background:none !important; box-shadow:none !important; padding:8px 10px; image-rendering:pixelated; filter:drop-shadow(3px 3px 0 #000a); }
   /* 감옥 안내 문구 틀, 괴물 알림 한 줄 맞춤 */
   #jail .sub { border:8px solid transparent; border-image:url(art/ui/panel.png) 4 fill / 8px; padding:2px 6px; image-rendering:pixelated; }
-  #alert { padding:0 2px !important; max-width:98% !important; width:max-content; font-size:14px; }
+  /* 알림은 오른쪽 위 팀원 목록(세로 46%, 가로 34%)을 피해 왼쪽에 붙임 */
+  #alert { padding:0 2px !important; left:6px !important; transform:none !important; max-width:calc(54% - 12px) !important; width:max-content; font-size:14px; word-break:keep-all; text-align:left !important; }
+  body.land #alert { max-width:calc(66% - 12px) !important; }
 </style>
 </head>
 <body>
