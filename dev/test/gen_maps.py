@@ -17,10 +17,11 @@ RX, VC = (90, 98), (85, 88)                                        # 오 교실�
 def tail(put, n):                                            # 뒤쪽 사물함(가운데는 숨을 수 있는 H)
     for v in range(D): put(n - 1, v, 'L')
     put(n - 1, D // 2, 'H')
-def mk_office(du0, ch, w=2):                                      # 작은 교무실: 칠판·교탁, 2×3 책상 묶음(복도 쪽으로 짧은 면), 복사기
+def mk_office(du0, ch, w=2, board=True):                          # 작은 교무실: 칠판·교탁, 2×3 책상 묶음(복도 쪽으로 짧은 면), 복사기
     def f(put, n):
-        for v in range(2, D - 2): put(0, v, 'B')
-        for v in (4, 5): put(2, v, 'T')
+        if board:
+            for v in range(2, D - 2): put(0, v, 'B')
+            for v in (4, 5): put(2, v, 'T')
         for du in range(du0, du0 + w):
             for v in ((3, 4, 5) if w == 2 else (2, 3, 4, 5, 6)): put(du, v, ch)
         put(n - 2, 1, 'O'); tail(put, n)
@@ -72,7 +73,7 @@ def s_artlounge(put, n):                                     # 미술과 휴게�
     for u, v in ((1, 5), (3, 5), (2, 4), (2, 6)): put(u, v, 'h')
 CUSTOM = {'principal': s_principal, 'toilet': s_toilet, 'broadcast': s_broadcast, 'health2': s_health2, 'tlounge': s_tlounge,
           'support': s_support, 'counsel': s_counsel, 'student': s_student, 'artlab': s_artlab, 'artlounge': s_artlounge,
-          'office2': mk_office(4, 'p'), 'office_s': mk_office(4, 'P', 1)}
+          'office2': mk_office(3, 'p', 2, False), 'office1': mk_office(2, 'p', 2, False), 'office_np': mk_office(2, 'P', 2, False), 'office_s': mk_office(4, 'P', 1)}
 def furnish(put, n, horiz, style):
     if style in CUSTOM: CUSTOM[style](put, n); return
     if style == 'gallery':                                   # 안쪽 벽을 따라 그림 패널, 가운데 줄에 좌대
@@ -318,19 +319,20 @@ SPEC = {
                 ("아르떼라운지", Tp(46, 70), '.', 'lounge'), ("보충학습실", Tp(72, 77), 'G'), *WC(),
                 ("2-2반", A("아래1"), '.'), ("2-3반", A("아래2"), '.'), ("2-4반", A("아래3"), '.'),
                 ("2-5반", Bt(40, 51), '.'), ("3-4반", Bt(53, 64), '.'), ("3-5반", Bt(66, 77), '.'), ("통합지원반", Bt(79, 83), '.', 'support'),
-                ("서양화 1실", A("오1", "오2"), '.', 'easel'), ("서양화 2실", A("오3", "오4"), '.', 'easel')],
+                ("서양화 1실", (RX[0], 42, RX[1], 59, 'right'), '.', 'easel'), ("서양화 2실", (RX[0], 23, RX[1], 40, 'right'), '.', 'easel'),
+                ("미술과 강사실", (RX[0], 61, RX[1], 66, 'right'), '.', 'office_np')],
       "skip": "ALL",
-      "put": {("아르떼라운지", *TD): '1', ("보건실", 3, 2): '2', ("2교무실", *TD): '3',
+      "put": {("아르떼라운지", *TD): '1', ("보건실", 3, 2): '2', ("2교무실", 1, 4): '3',
               ("2-3반", *TD): '4', ("서양화 1실", *TD): '5'},                         # 4·5는 쉬움 전용(엘니뇨 채점표·사막 모래병)
       "walls": [(50, TY[0] - 1), (60, TY[0] - 1)],                                    # 아르떼라운지 위쪽 벽 온도계 2개(왼쪽 A·오른쪽 B)
       "lockers": LOCK_CORR},
-  3: {"rooms": [("보충학습실", Tp(1, 5), 'G'), ("1교무실", Tp(7, 12), '.', 'office_s'), ("본교무실", Tp(14, 31), '.', 'office'),
+  3: {"rooms": [("보충학습실", Tp(1, 5), 'G'), ("1교무실", Tp(7, 12), '.', 'office1'), ("본교무실", Tp(14, 31), '.', 'office'),
                 ("교사 휴게실", Tp(33, 38), '.', 'tlounge'), ("평가실", Tp(46, 51), 'b', 'office_s'),
                 ("만화실", Tp(53, 64), '.', 'pc'), ("애니메이션실", Tp(66, 77), '.', 'pc'), *WC(),
                 ("1-1반", A("아래1"), '.'), ("1-2반", A("아래2"), '.'), ("1-3반", A("아래3"), '.'),
                 ("1-4반", Bt(40, 51), '.'), ("1-5반", Bt(53, 64), '.'),
                 ("상담실", Bt(66, 70), '.', 'counsel'), ("3교무실", Bt(72, 77), 'c', 'office_s'), ("학생부 교무실", Bt(79, 83), '.', 'student'),
-                ("한국화 1실", (RX[0], 42, RX[1], 55, 'right'), '.', 'ink'), ("한국화 2실", (RX[0], 27, RX[1], 40, 'right'), '.', 'ink'),
+                ("한국화 1실", (RX[0], 37, RX[1], 55, 'right'), '.', 'ink'), ("한국화 2실", (RX[0], 17, RX[1], 35, 'right'), '.', 'ink'),
                 ("미술과 연구실", (RX[0], 56, RX[1], 61, 'right'), '.', 'artlab'),
                 ("미술과 휴게실", (RX[0], 63, RX[1], 66, 'right'), '.', 'artlounge', {"dl": [], "link": (94, 62)})],
       "skip": "ALL",
