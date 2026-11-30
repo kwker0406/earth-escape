@@ -56,6 +56,6 @@ for i, nm in enumerate(ICONS2):
 # 3차 아이콘(x00~x15, "각 항목 설명" 켠 PixelLab 세트): 알림·HUD용
 ICONS3 = ["siren", "eyes", "locker", "globe", "flag", "scientist", "stopwatch", "hourglass", "party", "pause", "steth", "warn", "trophy", "ghost"]
 for i, nm in enumerate(ICONS3):
-    im = Image.open(f"{ENV}/x{i:02d}.png").convert("RGBA"); im = im.crop(im.getbbox())
+    im = Image.open(f"{ENV}/x{i:02d}.png").convert("RGBA"); im = im.crop((8, 14, 42, 45) if nm == "siren" else im.getbbox())  # 사이렌은 빛살을 잘라 본체를 크게
     s = 24 / max(im.width, im.height); sm = box(im, max(1, round(im.width * s)), max(1, round(im.height * s)))
     cv = Image.new("RGBA", (24, 24), (0, 0, 0, 0)); cv.paste(sm, ((24 - sm.width) // 2, (24 - sm.height) // 2), sm); cv.save(f"{OUT}/ic_{nm}.png")
