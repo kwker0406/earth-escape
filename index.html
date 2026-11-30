@@ -320,7 +320,18 @@
   .wires { padding:6px; } .wires .wire { margin:0; }
   .modal .opt:active, #jailQ button:active { border-image-source:url(art/ui/panel_gold.png) !important; }
   #jailMsg { border:8px solid transparent; border-image:url(art/ui/panel_red.png) 4 fill / 8px; padding:2px 6px; image-rendering:pixelated; }
-  .ic.i-clock { background-image:url("art/tex/ic_clock.png"); }
+  .ic.i-steth { background-image:url("art/tex/ic_steth.png"); }
+  .ic.i-globe { background-image:url("art/tex/ic_globe.png"); }
+  .ic.i-locker { background-image:url("art/tex/ic_locker.png"); }
+  .ic.i-party { background-image:url("art/tex/ic_party.png"); }
+  .ic.i-flag { background-image:url("art/tex/ic_flag.png"); }
+  .ic.i-siren { background-image:url("art/tex/ic_siren.png"); }
+  .ic.i-ghost { background-image:url("art/tex/ic_ghost.png"); }
+  .ic.i-scientist { background-image:url("art/tex/ic_scientist.png"); }
+  .ic.i-stopwatch { background-image:url("art/tex/ic_stopwatch.png"); }
+  .ic.i-hourglass { background-image:url("art/tex/ic_hourglass.png"); }
+  .ic.i-pause { background-image:url("art/tex/ic_pause.png"); }
+  .ic.i-warn { background-image:url("art/tex/ic_warn.png"); }
   /* 분필 가루·지우개 자국 */
   .board { position:relative; } .board > * { position:relative; }
   .board::before { content:""; position:absolute; inset:0; background:url(art/ui/dust.png) 0 0 / 144px 144px; image-rendering:pixelated; pointer-events:none; }
@@ -438,7 +449,7 @@ const ERRORS = { NOCODE: "없는 방 코드예요. 선생님께 다시 확인하
 const save = () => net.move(me.x, me.y, me.d, me.jail, me.f, me.seen);
 const toast = (text, ms = 2500) => { toastText = text; toastUntil = net.serverNow() + ms; };
 // 단서를 진짜 물건처럼: 맨 앞 그림글자로 종류를 정함(쪽지·카드·크로키북 조각·깨진 설명판·인쇄 서류·이름표·엿들은 말). 글은 "이름: 내용"으로 나눠 이름을 작은 머리글로
-const PAPER = { "📝": "note", "🩺": "note", "🌐": "note", "🔖": "index", "🗂": "index", "🃏": "index", "✏": "sketch", "🗿": "plaque", "📋": "form", "📎": "form", "☁": "form", "🌡": "label", "🧪": "label", "💬": "whisper" };
+const PAPER = { "📝": "note", "🩺": "steth", "🌐": "note", "🔖": "index", "🗂": "index", "🃏": "index", "✏": "sketch", "🗿": "plaque", "📋": "form", "📎": "form", "☁": "form", "🌡": "label", "🧪": "label", "💬": "whisper" };
 function clueEl(c) {
   const t = c.t, icon = [...t][0], rest = t.slice(icon.length).replace(/^\uFE0F?\s*/, ""), cut = rest.indexOf(": ");
   const h = [...c.key].reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, 7), kind = PAPER[icon] ?? "note";
@@ -1395,7 +1406,7 @@ function drawChar(o, av, nick, cx, cy, mine) {
 
 // ── 이모지를 도트 아이콘으로: 글이 바뀔 때마다 바꿔 끼움(.ic 안에는 원래 이모지 글자가 남아 있음) ──
 {
-  const ICM = {"🔍": "magnifier", "🎒": "bag", "🔒": "lock", "🔓": "unlock", "🗺": "map", "💡": "bulb", "🔋": "battery", "🧩": "puzzle", "✨": "star", "🔑": "key", "✅": "check", "📝": "note", "✏": "note", "📋": "note", "📜": "note", "🎲": "drawer", "🗿": "statue", "🧑‍🏫": "board", "🌡": "thermo", "🔊": "speaker", "🔇": "mute", "❔": "question", "🤔": "question", "❌": "cross", "🚪": "door", "🧪": "flask", "💬": "bubble", "💭": "bubble", "💤": "zzz", "🖼": "frame", "🃏": "card", "✋": "hand", "📢": "megaphone", "🪜": "stairs", "🔦": "flashlight", "🔐": "lock", "🗂": "drawer", "🗄": "drawer", "🔖": "note", "📎": "note", "📖": "note", "✎": "note", "🩺": "note", "🌐": "map", "🫣": "drawer", "🎉": "star", "🏁": "check", "😱": "megaphone", "👀": "magnifier", "👨‍🔬": "board", "⏱": "clock", "⏳": "clock", "⏸": "zzz"}, RE = /(🔍|🎒|🔒|🔓|🗺|💡|🔋|🧩|✨|🔑|✅|📝|✏|📋|📜|🎲|🗿|🧑‍🏫|🌡|🔊|🔇|❔|🤔|❌|🚪|🧪|💬|💭|💤|🖼|🃏|✋|📢|🪜|🔦|🔐|🗂|🗄|🔖|📎|📖|✎|🩺|🌐|🫣|🎉|🏁|😱|👀|👨‍🔬|⏱|⏳|⏸)\uFE0F?/, REG = new RegExp(RE.source, "g");
+  const ICM = {"🔍": "magnifier", "🎒": "bag", "🔒": "lock", "🔓": "unlock", "🗺": "map", "💡": "bulb", "🔋": "battery", "🧩": "puzzle", "✨": "star", "🔑": "key", "✅": "check", "📝": "note", "✏": "note", "📋": "note", "📜": "note", "🎲": "drawer", "🗿": "statue", "🧑‍🏫": "board", "🌡": "thermo", "🔊": "speaker", "🔇": "mute", "❔": "question", "🤔": "question", "❌": "cross", "🚪": "door", "🧪": "flask", "💬": "bubble", "💭": "bubble", "💤": "zzz", "🖼": "frame", "🃏": "card", "✋": "hand", "📢": "megaphone", "🪜": "stairs", "🔦": "flashlight", "🔐": "lock", "🗂": "drawer", "🗄": "drawer", "🔖": "note", "📎": "note", "📖": "note", "✎": "note", "🩺": "note", "🌐": "globe", "🫣": "locker", "🎉": "party", "🏁": "flag", "😱": "siren", "👀": "ghost", "👨‍🔬": "scientist", "⏱": "stopwatch", "⏳": "hourglass", "⏸": "pause", "⚠": "warn"}, RE = /(🔍|🎒|🔒|🔓|🗺|💡|🔋|🧩|✨|🔑|✅|📝|✏|📋|📜|🎲|🗿|🧑‍🏫|🌡|🔊|🔇|❔|🤔|❌|🚪|🧪|💬|💭|💤|🖼|🃏|✋|📢|🪜|🔦|🔐|🗂|🗄|🔖|📎|📖|✎|🩺|🌐|🫣|🎉|🏁|😱|👀|👨‍🔬|⏱|⏳|⏸|⚠)\uFE0F?/, REG = new RegExp(RE.source, "g");
   const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "OPTION", "TITLE", "INPUT"]);
   const fix = t => { if (t.data.includes("✎") && /✎\s*(✏|📝|📋|📜)/.test(t.data)) t.data = t.data.replace(/✎\s*(?=(✏|📝|📋|📜))/g, ""); // 연필이 두 번 나오지 않게
     if (!t.parentNode || SKIP.has(t.parentNode.nodeName) || t.parentNode.classList?.contains("ic") || !RE.test(t.data)) return;
