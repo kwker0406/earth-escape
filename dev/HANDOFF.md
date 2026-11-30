@@ -209,3 +209,4 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - `python3 dev/pixellab/build_tex.py` → `art/tex/*.png`(32×32 줄임). tiles.js `tex()`/`texTile()`이 불러오고, 못 불러오면 코드로 그린 옛 그림(`*0` 함수)을 쓴다.
 - 바닥·문·책상·사물함·갤러리 그림 액자(framed)는 그대로. 벽은 변형 3종(해시로 섞임), 칠판은 v=0·1·2에 3종(c 시리즈: 글씨 없는 깨끗한 판, 가운데 칸을 되풀이해도 티가 덜 남).
 - 칠판(B)은 벽에 딱 붙여 그리고(x=0), 교탁(T)은 칠판 가운데 1칸(gen_maps의 put(2, 4, "T")).
+- 위쪽 벽 칠판은 벽 앞면(wall())에 그려지고(hbm/paintBoard), B 칸은 분필 받침대만. 옆벽(세로) 칠판은 B 칸에 그려 벽에 붙임.
