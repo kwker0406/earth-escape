@@ -310,6 +310,16 @@
   .paper.label { border-image:url(art/ui/paper_label.png) 3 / 6px !important; } .paper.plaque { border-image:url(art/ui/paper_plaque.png) 3 / 6px !important; }
   .pzc, .card { border:8px solid transparent !important; border-image:url(art/ui/panel.png) 4 fill / 8px !important; background:none !important; box-shadow:none !important; padding:3px 5px; }
   .paper::before { background:#e9d98a !important; border:2px solid #8a7a3a; opacity:1; }
+  /* 안내창·미니게임 창에도 같은 도트 틀 */
+  #alert:not(.mon), #toast, #found > b { border:8px solid transparent !important; border-image:url(art/ui/panel_gold.png) 4 fill / 8px !important; background:none !important; box-shadow:none !important; padding:2px 6px; image-rendering:pixelated; filter:drop-shadow(0 3px 0 #000a); }
+  #alert.mon { border:8px solid transparent !important; border-image:url(art/ui/panel_red.png) 4 fill / 8px !important; background:none !important; padding:2px 6px; image-rendering:pixelated; filter:drop-shadow(0 3px 0 #000a); }
+  .modal .sub:not(:empty) { border:8px solid transparent; border-image:url(art/ui/panel.png) 4 fill / 8px; padding:2px 6px; image-rendering:pixelated; color:#d8d0ec; }
+  .modal .fb:not(:empty) { border:8px solid transparent; border-image:url(art/ui/panel.png) 4 fill / 8px; padding:2px 6px; image-rendering:pixelated; }
+  .modal .fb.ok:not(:empty) { border-image:url(art/ui/panel_ok.png) 4 fill / 8px; } .modal .fb.no:not(:empty) { border-image:url(art/ui/panel_red.png) 4 fill / 8px; }
+  .modal .opt, #pz .opt, #jailQ button, .wires { border:8px solid transparent !important; border-image:url(art/ui/panel.png) 4 fill / 8px !important; background:none !important; box-shadow:none !important; padding:4px 8px; image-rendering:pixelated; }
+  .wires { padding:6px; } .wires .wire { margin:0; }
+  .modal .opt:active, #jailQ button:active { border-image-source:url(art/ui/panel_gold.png) !important; }
+  #jailMsg { border:8px solid transparent; border-image:url(art/ui/panel_red.png) 4 fill / 8px; padding:2px 6px; image-rendering:pixelated; }
 </style>
 </head>
 <body>
