@@ -21,7 +21,7 @@ obj("o03", "pile_1", flip=True)
 def board(name, out):  # 가로 칠판 → 세로로 눕히고(받침이 오른쪽) 폭 22칸으로 줄임
     im = Image.open(f"{ENV}/{name}.png").convert("RGBA"); im = im.crop(im.getbbox()).rotate(90, expand=True)
     h = round(im.height * 22 / im.width); box(im, 22, h).save(f"{OUT}/{out}.png")
-for n, o in [("b00", "board_0"), ("b13", "board_1"), ("b12", "board_2"), ("b01", "board_3"), ("b07", "board_4")]:
+for n, o in [("c10", "board_0"), ("c01", "board_1"), ("c11", "board_2")]:
     board(n, o)
 def wall(name, out):  # 벽 앞면: 위쪽 어두운 띠를 빼고 아래 48줄을 32×24로
     im = Image.open(f"{ENV}/{name}.png").convert("RGBA"); px = im.load()
