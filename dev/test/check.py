@@ -314,7 +314,7 @@ try:
         set_pos(g, sp["x"] + dx, sp["y"] + dy, 1); step(g, key); g.wait_for_timeout(300)
         assert not g.evaluate(f"(fakeGet().sessions && Object.values(fakeGet().sessions)[0].teams[JSON.parse(localStorage['escape-profile']).code].got || {{}})['{sp['key']}']"), "밟기만 했는데 단서가 주워짐"
         onB = MAPS[1][sp["y"]][sp["x"]] == "B"  # 칠판 위 단서는 '칠판 보기'로 주움
-        g.wait_for_function("/단서|칠판|조사 \\(/.test(document.getElementById('actBtn').textContent)", timeout=3000); g.click("#actBtn")
+        g.wait_for_function("!document.getElementById('actBtn').disabled && /칠판|조사/.test(document.getElementById('actBtn').textContent)", timeout=3000); g.click("#actBtn")
         if g.locator("#pz h2", has_text="무엇을 할까").count(): g.locator("#pz .opt", has_text="칠판" if onB else "단서").first.click()
         g.wait_for_timeout(600); g.screenshot(path=str(out / "ui_found.png"))
         if onB: assert sp["t"] in g.inner_text("#pz .board"), "칠판에 단서가 안 보임"; g.click("#pz .close")
