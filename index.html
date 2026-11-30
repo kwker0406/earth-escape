@@ -282,7 +282,7 @@ function arrival(map, via) {
 }
 const nextTo = (map, ch) => { const g = find(map, ch); if (g) for (const [dx, dy] of D4) if (map[g.y + dy]?.[g.x + dx] === ".") return { x: g.x + dx, y: g.y + dy }; };
 let MAP = MAPS[1];
-const walkable = (x, y) => { const c = MAP[y]?.[x]; return c && !"#DGjBTLPEUFNOAYwpIgqexoh".includes(c) && (!LOCKS.includes(c) || !!progress.keys?.[c]) && !(me?.f === 1 && statueAt(x, y)); };
+const walkable = (x, y) => { const c = MAP[y]?.[x]; return c && !"#DGjBTLPEUFNOAYwpIgqexoh".includes(c) && (!LOCKS.includes(c) || isTest() || !!progress.keys?.[c]) && !(me?.f === 1 && !isTest() && statueAt(x, y)); };
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -297,6 +297,7 @@ let avatar = 0, me = null, mates = {}, dir = null, lastStep = 0, meta = { state:
 let mon2 = null, mon2R = null, m2Step = 0; // 조소 2실 상주 보충쌤(보통·어려움)
 let mon = null, monR = null, grace = 0, quiz = null; // mon: 서버의 괴물, quiz: { i: 문제 번호, lock: 다시 풀 수 있는 시각 }
 let lastStair = 0, drawKey = "", hideMs = 0, lastT = 0, mStep = 0, mTarget = null, hideBlockUntil = 0;
+const isTest = () => PZ?.level === "test"; // 테스트 난이도: 보충쌤 없음·모든 문 열림·조각상·어둠 무시(캐릭터·맵 확인용)
 let PZ = null, progress = { ...net.NEW_PROGRESS }, hint = null, toastText = "", toastUntil = 0, openPz = null, got = {};
 let items = {}, flash = null, darkSince = null, darkGrace = 0, jailLine = ""; // 물건: { id: { by: 가진 학생 } 또는 떨어진 자리 { by: null, x, y, f } }
 const ITEM = { flash: "🔦 손전등", a: "🔑 보건실 열쇠", b: "🔑 평가실 열쇠", c: "🔑 3교무실 열쇠" }, BAG_MAX = 4;
@@ -435,7 +436,7 @@ function goFloor(f, via) { // 과반수가 모이면 팀 전체가 다른 층의
 const gateOf = f => PZ?.floors[f]?.find(p => p.gives?.up);
 function moves(ch, f = me.f) { // 이 계단에서 갈 수 있는 곳
   const out = [], up = "CKR".includes(ch);
-  if (up && f >= 1 && f <= 2) out.push({ to: f + 1, label: `⬆ ${f + 1}층으로`, locked: !solved(gateOf(f)?.id) });
+  if (up && f >= 1 && f <= 2) out.push({ to: f + 1, label: `⬆ ${f + 1}층으로`, locked: !isTest() && !solved(gateOf(f)?.id) });
   if (!up && f >= 2) out.push({ to: f - 1, label: `⬇ ${f - 1}층으로` });
   return out;
 }
@@ -475,6 +476,7 @@ function darkCapture() { darkSince = null; caughtNow('"어두운 곳은 위험�
 // 어두운 구역 = 조소 2실(z 바닥이 있는 구역). 벽은 옆 칸이 어두우면 같이 어둡게 그림
 const darkMemo = new WeakMap();
 function darkRegions(map) {
+  if (isTest()) return new Set();
   if (!darkMemo.has(map)) { const id = regions(map), W = map[0].length, set = new Set(); map.forEach((r, y) => [...r].forEach((c, x) => { if (c === "z") set.add(id[y * W + x]); })); darkMemo.set(map, set); }
   return darkMemo.get(map);
 }
@@ -773,7 +775,7 @@ function renderMinimap() {
   const g = cvm.getContext("2d"); g.scale(2, 2);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const c = M[y][x]; let col = c === "z" || (c === "3" && f === 1) ? MAP_COLORS.z : MAP_COLORS[c] ?? (/\d/.test(c) ? MAP_COLORS["."] : null);
-    if (LOCKS.includes(c)) col = progress.keys?.[c] ? MAP_COLORS["+"] : "#e04848";
+    if (LOCKS.includes(c)) col = isTest() || progress.keys?.[c] ? MAP_COLORS["+"] : "#e04848";
     if (col) { g.fillStyle = col; g.fillRect(x * s, y * s, s, s); }
   }
   if (f === 1) for (const k of progress.statues ?? STATUE_HOME) { const [x, y] = k.split(",").map(Number); g.fillStyle = "#fff"; g.fillRect(x * s, y * s, s, s); } // 조각상
@@ -900,7 +902,7 @@ const sameFloor = m => (m.f ?? 0) === me.f;
 // 사물함은 한 칸에 한 명만
 const lockerTaken = (x, y) => MAP[y][x] === "H" && Object.entries(mates).some(([id, m]) => id !== me.uid && m.online && !m.jail && sameFloor(m) && m.x === x && m.y === y);
 
-const maze2 = () => me.f === 1 && PZ?.level !== "easy" && mon2?.x != null && MAPS[1][mon2.y]?.[mon2.x] === "z" ? mon2 : null; // 지금 이 층에 보이는 조소 2실 보충쌤
+const maze2 = () => me.f === 1 && PZ?.level !== "easy" && !isTest() && mon2?.x != null && MAPS[1][mon2.y]?.[mon2.x] === "z" ? mon2 : null; // 지금 이 층에 보이는 조소 2실 보충쌤
 const jailCell = () => { // 이 층 보충실 안 빈칸(갇힌 친구와 겹치지 않게)
   const cells = MAP.flatMap((r, y) => [...r].flatMap((c, x) => c === "j" ? [{ x, y }] : [])), k = Object.values(mates).filter(m => m.jail && sameFloor(m)).length;
   return cells.length ? cells[(k * 3) % cells.length] : { x: me.x, y: me.y };
@@ -942,7 +944,7 @@ function runMonster(now, ph) {
 
 // 조소 2실 보충쌤(보통·어려움): 1층에 있는 팀원 중 방장 기기가 늘 움직임. 미로 밖으로는 안 나감
 function runMaze(now) {
-  if (!playing() || me.f !== 1 || PZ?.level === "easy" || now - m2Step < MAZE_STEP_MS) return;
+  if (!playing() || me.f !== 1 || PZ?.level === "easy" || isTest() || now - m2Step < MAZE_STEP_MS) return;
   const mz = mazeOf(MAP); if (!mz) return;
   const t = net.serverNow(), here = Object.fromEntries(Object.entries(mates).filter(([, m]) => sameFloor(m)));
   if (hostOf(here, mon2, t, mon2?.t ?? t) !== me.uid) return;
@@ -981,13 +983,13 @@ function frame(now) {
     const [dx, dy] = DIRS[dir], nx = me.x + dx, ny = me.y + dy;
     const wasHidden = MAP[me.y][me.x] === "H", into = MAP[ny]?.[nx];
     if (into === "H" && net.serverNow() < hideBlockUntil) toast(`🗄️ ${Math.ceil((hideBlockUntil - net.serverNow()) / 1000)}초 뒤에 다시 숨을 수 있어요`, 1500);
-    else if (LOCKS.includes(into) && !progress.keys?.[into]) {
+    else if (LOCKS.includes(into) && !isTest() && !progress.keys?.[into]) {
       if (items[into]?.by === me.uid) { // 맞는 열쇠를 가졌으면 문을 열고 열쇠는 문에 꽂아 둠(팀 전체에 열림)
         net.changeProgress(p => ({ ...p, keys: { ...p.keys, [into]: true } })) // 문이 열린 게 저장된 뒤에만 열쇠를 없앰(실패하면 열쇠는 그대로)
           .then(r => { if (r?.snapshot?.val()?.keys?.[into]) { net.setItem(into, null); toast("🔓 열쇠로 문을 열었다!", 2500); } });
       } else toast(`🔒 잠겨 있어요. ${ITEM[into]?.slice(2) ?? "열쇠"}가 필요해요`, 2000);
     }
-    else if (me.f === 1 && statueAt(nx, ny) && !pushStatue(nx, ny, dx, dy)) toast("🗿 꿈쩍도 안 한다… 반대편이 막혀 있어요", 1200);
+    else if (me.f === 1 && !isTest() && statueAt(nx, ny) && !pushStatue(nx, ny, dx, dy)) toast("🗿 꿈쩍도 안 한다… 반대편이 막혀 있어요", 1200);
     else if ((walkable(nx, ny) || (me.f === 1 && statueAt(nx, ny))) && !lockerTaken(nx, ny)) {
       if (MAP[ny][nx] === "z" && !inDark(me.x, me.y) && !flashHeld()) toast("🔦 조소 2실은 작품을 보호하려고 불을 꺼 두었다! 손전등 빛 밖에 2초 있으면 잡혀 가요", 3500);
       // 괴물이 2칸 안에서 숨는 걸 보면 그 사물함을 열어 본다
@@ -1090,7 +1092,7 @@ function paintBg(cx, cy, see, dpr) {
       if (!see(x, y)) { unseen.push([px, py]); continue; }
       drawTile(ctx, MAP, me.f, x, y, px, py, T); // 도트 타일(tiles.js)
       if (/\d/.test(c) && floorPz()[+c - 1] && !floorPz()[+c - 1].off) seenPz.push(floorPz()[+c - 1].id);
-      const icon = (LOCKS.includes(c) ? (progress.keys?.[c] ? "" : "🔒")
+      const icon = (LOCKS.includes(c) ? (isTest() || progress.keys?.[c] ? "" : "🔒")
         : /\d/.test(c) && floorPz()[+c - 1] && !floorPz()[+c - 1].off ? (solved(floorPz()[+c - 1].id) ? "✅" : "🔍") : ""); // 난이도에서 뺀 퍼즐 칸은 표시 없음
       if (icon) icons.push([icon, px + T / 2, py + T / 2]);
       if ("FU".includes(c) && (AREAS[me.f] ?? []).some(a => x >= a.x0 && x <= a.x1 && y >= a.y0 && y <= a.y1)) spots.push([px + T / 2, py + T / 2]);

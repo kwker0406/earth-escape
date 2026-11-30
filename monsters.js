@@ -20,6 +20,7 @@ export const firstAt = seed => 60000 + Math.floor(rnd(seed) * 60000); // 60~120�
 // 지금 괴물이 어떤 상태인지: { phase: "rest"|"warn"|"chase", n: 몇 번째 등장, left: 이 상태가 끝날 때까지 ms, noise: 깜짝 등장이면 1 }
 // noise: 어려움에서 팀이 마지막으로 퍼즐을 푼 게임 시각. 그때부터 일정이 새로 시작됨(바로 깜짝 등장 → 다시 1분 30초마다)
 export function phaseAt(gameMs, seed, level, noise = null) {
+  if (level === "test") return { phase: "rest", n: -1, left: 1e9 }; // 테스트 난이도: 보충쌤은 나오지 않음
   const [chase, rest] = TIMING[level] ?? [CHASE_MS, REST_MS], CYCLE = WARN_MS + chase + rest;
   const f0 = firstAt(seed), loud = noise != null && noise >= 0 && noise <= gameMs;
   const t = gameMs - (loud ? noise : f0);

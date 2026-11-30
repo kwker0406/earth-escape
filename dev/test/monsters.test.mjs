@@ -144,3 +144,6 @@ console.log("monsters(rooms) OK");
   assert.equal(mazeStep(M, { ...a, h: 0, tid: "s" }, [{ id: "s", x: gx, y: gy }]).tid, null, "안전 구역 학생은 안 쫓음");
   console.log("maze monster OK: 안전 구역", mz.guard.size, "칸, 시작", mz.home);
 }
+// 테스트 난이도: 보충쌤은 어느 시각에도 나오지 않음
+for (const t of [0, 61000, 90000, 200000, 999999]) assert.equal(phaseAt(t, 42, "test").phase, "rest");
+console.log("test level monster OK");

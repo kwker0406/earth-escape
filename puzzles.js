@@ -13,9 +13,9 @@ const WORDS4 = [["B", "O", "O", "K"], ["S", "O", "C", "K"], ["C", "O", "O", "K"]
 const WORDS3 = [["Li", "O", "N"], ["Ne", "O", "N"], ["B", "O", "Ne"], ["C", "O", "Ne"], ["B", "Ar", "N"], ["S", "Ca", "N"]];
 // 난이도: hard 전체 12개(조각 5) / normal 사막화 원인 빼고 11개(조각 4) / easy 9개(조각 3, 다른 층 단서 없음)
 // 흐름: 1층 → 2층 → 3층(손전등) → 1층 조소 1실(조각상) → 조소 2실(어두운 미로, IPCC 경고판) → 현관 탈출문
-export const LEVELS = { easy: "쉬움", normal: "보통", hard: "어려움" };
-const OFF = { hard: [], normal: ["f4c"], easy: ["f4c", "f4a", "f3a", "f3b"] }; // 쉬움은 1·2층만(3층 계단 잠김)
-const PIECES = { hard: ["f1a", "f2b", "f3c", "f4b", "f4c"], normal: ["f1a", "f2b", "f3c", "f4b"], easy: ["f2b", "f3c", "f4b"] };
+export const LEVELS = { easy: "쉬움", normal: "보통", hard: "어려움", test: "테스트(보충쌤 없음·문 모두 열림)" };
+const OFF = { test: [], hard: [], normal: ["f4c"], easy: ["f4c", "f4a", "f3a", "f3b"] }; // 쉬움은 1·2층만(3층 계단 잠김)
+const PIECES = { test: ["f1a", "f2b", "f3c", "f4b", "f4c"], hard: ["f1a", "f2b", "f3c", "f4b", "f4c"], normal: ["f1a", "f2b", "f3c", "f4b"], easy: ["f2b", "f3c", "f4b"] };
 const OVERRIDE = {
   easy: { f1a: { at: {} }, f2b: { at: {} }, r1: { at: {} }, r2: { at: {} }, f3c: { at: {} }, f4b: { at: {} }, f2a: { gives: { flash: 1, name: "손전등" } } }, // 쉬움: 손전등은 2층 라운지에서 // at: {} = 단서가 모두 그 퍼즐이 있는 층에
 };
@@ -222,7 +222,7 @@ export function clueSpots(seed, code, floors, f, map) {
 // 책상 미니게임: 책상(D) 위 단서 8개 중 1개꼴로(쉬움에는 없음), 그 단서는 미니게임을 풀어야 나옴. salt(반 씨앗값+팀 코드)·단서 키로 정해져 팀원 기기가 모두 같음
 export const MINI_KINDS = ["nonsense", "wire", "picture"];
 export function miniGameOf(c, map, salt = "", level = "hard") {
-  if (map[c.y]?.[c.x] !== "D" || level === "easy") return null;
+  if (map[c.y]?.[c.x] !== "D" || level === "easy" || level === "test") return null;
   const h = hash(salt + c.key + "mini") >>> 0;
   return h % 8 === 0 ? MINI_KINDS[(h >>> 4) % 3] : null;
 }
