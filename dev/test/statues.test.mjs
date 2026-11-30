@@ -2,7 +2,7 @@
 import assert from "node:assert";
 import { MAPS } from "../game/maps.js";
 const M = MAPS[1], H = M.length, W = M[0].length;
-const door1 = (() => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (M[y][x] === "+" && M[y][x + 1] === "m") return [x + 1, y]; })(); // 복도 문 안쪽 칸
+const door1 = (() => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (M[y][x] === "+" && M[y][x - 1] === "." && M[y][x + 1] === "m") return [x + 1, y]; })(); // 복도 문 안쪽 칸
 const door2 = (() => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (M[y][x] === "+" && M[y + 1]?.[x] === "m" && M[y - 1]?.[x] === "z") return [x, y + 1]; })(); // 2실 문 앞 칸
 assert.ok(door1 && door2, "조소실 문을 못 찾음");
 const floor = (x, y) => "mQ".includes(M[y]?.[x]);

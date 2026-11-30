@@ -199,7 +199,7 @@ export function clueSpots(seed, code, floors, f, map) {
   const far = (x, y) => Math.abs(x - sx) + Math.abs(y - sy) > 2;
   // 단서는 책상(D)·칠판(B)·컴퓨터(P)·이젤(E) 위. 바로 옆에 바닥(.)이 있어야 함 → 잠긴 방(,)·보충실 안은 빠짐. 책상이 없는 층이면 바닥에
   const nearFloor = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => map[y + dy]?.[x + dx] === ".");
-  let pool = map.flatMap((row, y) => [...row].flatMap((c, x) => "DBPE".includes(c) && nearFloor(x, y) && far(x, y) ? [[x, y]] : [])); // 책상·칠판·컴퓨터·이젤
+  let pool = map.flatMap((row, y) => [...row].flatMap((c, x) => "DBPEp".includes(c) && nearFloor(x, y) && far(x, y) ? [[x, y]] : [])); // 책상·칠판·컴퓨터·이젤
   if (!pool.length) pool = map.flatMap((row, y) => [...row].flatMap((c, x) => c === "." && far(x, y) ? [[x, y]] : []));
   const tiles = shuffle(pool, r), mine = all.flatMap(([ff, pz], p) => pz.clues.map((t, j) => ({ key: `${pz.id}-${j}`, pz: pz.title, t, p, j, f: pz.at?.[j] ?? ff })))
     .filter(c => c.f === f), picked = [];

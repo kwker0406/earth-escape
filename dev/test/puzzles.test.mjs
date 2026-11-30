@@ -52,7 +52,7 @@ for (let no = 1; no <= 6; no++) {
   T.floors.forEach((fl, f) => {
     const sp = clueSpots(123456, "AB" + no + "Z", T.floors, f, MAPS[f]); placed += sp.length;
     assert.equal(new Set(sp.map(c => c.x + "," + c.y)).size, sp.length, `층 ${f} 단서 칸 겹침`);
-    assert.ok(sp.every(c => "DBPEY".includes(MAPS[f][c.y][c.x])), `층 ${f} 단서가 책상·칠판·컴퓨터·이젤·벽 온도계가 아님`);
+    assert.ok(sp.every(c => "DBPEpY".includes(MAPS[f][c.y][c.x])), `층 ${f} 단서가 책상·칠판·컴퓨터·이젤·벽 온도계가 아님`);
     assert.ok(sp.every(c => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => MAPS[f][c.y + dy]?.[c.x + dx] === ".")), `층 ${f} 단서 옆에 설 바닥이 없음(잠긴 방·보충실)`);
     for (let n = 2; n <= 4; n++) { // 2명 이상이면 모두가 단서를 1장 이상 받음
       const ids = Array.from({ length: n }, (_, i) => "u" + i), own = new Set(sp.map(c => clueOwner(c, ids)));

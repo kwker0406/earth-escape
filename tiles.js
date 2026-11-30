@@ -7,7 +7,7 @@ let artCb = () => {};
 export const onArt = cb => { artCb = cb; }; // 갤러리 그림을 불러올 때마다 알림 → 화면을 다시 그리게
 const artImg = i => ART[i] ??= Object.assign(new Image(), { onload: () => artCb(), src: `art/${ART_NAMES[i]}.jpg` }); // 갤러리가 처음 보일 때 불러옴(첫 화면 로딩을 늦추지 않게)
 const inGallery = (f, x, y) => (AREAS[f] ?? []).some(a => x >= a.x0 && x <= a.x1 && y >= a.y0 && y <= a.y1);
-const WALL = "#", BOUND = "#+Gabcr", FURN = "DBTLHPEUFNOAw"; // P 컴퓨터 책상 E 이젤 U 좌대 F 전시 패널 N 침대 O 복사기 A 그림 더미
+const WALL = "#", BOUND = "#+Gabcr", FURN = "DBTLHPEUFNOAwpIgqexoh"; // P 컴퓨터 책상 E 이젤 U 좌대 F 전시 패널 N 침대 O 복사기 A 그림 더미
 const hash = (x, y) => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
 
 function art(key, paint) {
@@ -38,7 +38,7 @@ function kindsOf(map, f) {
         if (ch && !BOUND.includes(ch) && !seen[ny * W + nx]) { seen[ny * W + nx] = 1; q.push([nx, ny]); }
       }
     }
-    const furn = /[DBTLPEUFNOA]/.test(has), k = has.includes("z") ? "maze" : has.includes("m") ? "room" : has.includes("j") ? "jail" : /[CKRVWXS]/.test(has) ? "hall" // 계단이 있는 구역 = 복도(벽 없이 이어진 갤러리 포함)
+    const furn = /[DBTLPEUFNOApIgqexoh]/.test(has), k = has.includes("z") ? "maze" : has.includes("m") ? "room" : has.includes("j") ? "jail" : /[CKRVWXS]/.test(has) ? "hall" // 계단이 있는 구역 = 복도(벽 없이 이어진 갤러리 포함)
       : has.includes(",") ? (furn ? "lock" : "roof") : furn ? "room" : "hall"; // z 조소 2실(어두운 흙바닥), m 조소 1실
     let fc = "l";
     if (boards.length) {
@@ -375,6 +375,50 @@ const mat = () => art("M", (r) => { // 현관 매트
   r(3, 5, 26, 22, "#7a2e2a"); r(3, 5, 26, 1, "#a8473f"); for (let y = 9; y < 26; y += 4) r(5, y, 22, 1, "#5e221f");
 });
 
+// ── 새 가구(방 배치 개편): p 칸막이 컴퓨터 책상 · I 칸막이 · g 싱크대 · q 정수기 · e 화장실 칸 · x 방송 장비 · o 원탁 · h 의자 ──
+const divider = m => art("pd" + m, (r) => { // 붙은 p 책상 사이에 세운 칸막이(m: 이웃 p 방향 비트 위 1·오른쪽 2·아래 4·왼쪽 8)
+  const C = "#9fb3c8", Hh = "#d6e2ee", Dk = "#6c7f94";
+  if (m & 1) { r(1, 0, 30, 3, C); r(1, 0, 30, 1, Hh); r(1, 2, 30, 1, Dk); }
+  if (m & 4) { r(1, 29, 30, 3, C); r(1, 29, 30, 1, Hh); r(1, 31, 30, 1, Dk); }
+  if (m & 8) { r(0, 1, 3, 30, C); r(0, 1, 1, 30, Hh); r(2, 1, 1, 30, Dk); }
+  if (m & 2) { r(29, 1, 3, 30, C); r(29, 1, 1, 30, Hh); r(31, 1, 1, 30, Dk); }
+});
+const screen = m => art("sc" + m, (r) => { // 칸막이(I): 이웃 I가 위·아래면 세로, 아니면 가로
+  r(2, 27, 28, 3, "rgba(0,0,0,0.22)");
+  if (m & 5) { r(12, 0, 8, 32, "#aab8c8"); r(12, 0, 2, 32, "#dbe6f1"); r(18, 0, 2, 32, "#74869a"); r(12, 0, 8, 2, "#dbe6f1"); }
+  else { r(0, 12, 32, 8, "#aab8c8"); r(0, 12, 32, 2, "#dbe6f1"); r(0, 18, 32, 2, "#74869a"); }
+});
+const sink = () => art("g", (r) => { // 싱크대(개수대와 수도꼭지)
+  r(2, 28, 28, 3, "rgba(0,0,0,0.25)");
+  r(2, 5, 28, 23, "#c9ccd2"); r(2, 5, 28, 2, "#eceef2"); r(2, 26, 28, 2, "#8e939c");
+  r(7, 10, 18, 12, "#6f8aa0"); r(8, 11, 16, 10, "#9ec3dd"); r(9, 12, 14, 2, "#c8e2f2"); r(15, 16, 2, 2, "#4a6277");
+  r(14, 6, 4, 4, "#7a808a"); r(15, 3, 2, 4, "#b4bac4");
+});
+const purifier = () => art("q", (r) => { // 정수기
+  r(7, 28, 18, 3, "rgba(0,0,0,0.25)");
+  r(8, 3, 16, 25, "#dfe6ee"); r(8, 3, 16, 2, "#ffffff"); r(8, 26, 16, 2, "#9aa4b0"); r(22, 5, 2, 21, "#b9c3cf");
+  r(10, 7, 12, 6, "#4f86c6"); r(11, 8, 10, 2, "#9cc4ec"); r(11, 16, 4, 3, "#d8433a"); r(17, 16, 4, 3, "#3a7bd5"); r(12, 22, 8, 3, "#5a636e");
+});
+const stall = () => art("e", (r) => { // 화장실 칸(문 닫힌 칸막이 + 위로 보이는 변기 뚜껑)
+  r(2, 28, 28, 3, "rgba(0,0,0,0.25)");
+  r(2, 3, 28, 25, "#b9c6d2"); r(2, 3, 28, 2, "#e4edf5"); r(2, 26, 28, 2, "#7c8b9a"); r(14, 4, 4, 22, "#9eaebd");
+  r(9, 9, 14, 9, "#f4f6f8"); r(9, 9, 14, 2, "#ffffff"); r(11, 13, 10, 5, "#d8dee5"); r(13, 19, 6, 4, "#e9edf1"); r(21, 6, 3, 2, "#c9a24a");
+});
+const rack = () => art("x", (r) => { // 방송 장비(믹서·스피커 랙)
+  r(2, 28, 28, 3, "rgba(0,0,0,0.3)");
+  r(2, 3, 28, 25, "#2a2d36"); r(2, 3, 28, 2, "#4a4f5c"); r(2, 26, 28, 2, "#15171c");
+  r(5, 7, 22, 6, "#15171c"); for (let x = 6; x < 26; x += 3) { r(x, 8, 1, 4, "#6fe08a"); r(x + 1, 8 + (x % 4), 1, 1, "#e8e8ee"); }
+  r(5, 16, 10, 8, "#3a3e4a"); r(7, 18, 6, 4, "#5d636e"); r(18, 16, 9, 3, "#d8433a"); r(18, 21, 9, 3, "#e8c84a"); r(22, 17, 2, 1, "#ffffff");
+});
+const round = () => art("o", (r) => { // 원탁
+  r(4, 27, 24, 3, "rgba(0,0,0,0.25)");
+  r(10, 4, 12, 24, "#b08a5a"); r(6, 7, 20, 18, "#b08a5a"); r(4, 11, 24, 10, "#b08a5a"); r(8, 5, 16, 22, "#c9a476"); r(6, 9, 20, 14, "#c9a476"); r(11, 7, 8, 3, "#e0c294");
+});
+const chair = () => art("h", (r) => { // 의자(위에서 본 모습)
+  r(7, 27, 18, 3, "rgba(0,0,0,0.25)");
+  r(8, 8, 16, 16, "#6e4a2a"); r(9, 9, 14, 14, "#8a5a2e"); r(9, 9, 14, 3, "#a8743c"); r(8, 23, 3, 5, "#5a3a20"); r(21, 23, 3, 5, "#5a3a20");
+});
+
 const FURN_M = (map, x, y, set) => [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]].reduce((m, [dx, dy, b]) => set.includes(map[y + dy]?.[x + dx]) ? m | b : m, 0);
 
 // 한 칸 그리기: 바닥 → 그 위의 물건(가구·계단·문) 순서
@@ -398,6 +442,14 @@ export function drawTile(ctx, map, f, x, y, px, py, T) {
   else if (c === "F") put(gal ? framed((x >> 1) % ART_NAMES.length) : panel());
   else if (c === "A") put(pile(hash(x, y) % 3));
   else if (c === "w") put(junk(FURN_M(map, x, y, "w"), (x * 7 + y * 3 + (hash(x, y) >> 4) % 3) % 14, hash(x, y) >>> 6)); // 옆 칸과 물건이 겹치지 않게 자리로 섞음
+  else if (c === "p") { put(desk(FURN_M(map, x, y, "p"), 0)); put(monitor()); const dm = FURN_M(map, x, y, "p"); if (dm) put(divider(dm)); } // 칸막이 컴퓨터 책상: 붙은 책상 사이에 칸막이
+  else if (c === "I") put(screen(FURN_M(map, x, y, "I")));
+  else if (c === "g") put(sink());
+  else if (c === "q") put(purifier());
+  else if (c === "e") put(stall());
+  else if (c === "x") put(rack());
+  else if (c === "o") put(round());
+  else if (c === "h") put(chair());
   else if (c === "N") put(bed());
   else if (c === "O") put(copier());
   else if (c === "T" || (/\d/.test(c) && FURN_M(map, x, y, "T"))) put(desk(FURN_M(map, x, y, "T0123456789"), 1)); // 교탁 위 퍼즐 칸도 교탁으로

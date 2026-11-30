@@ -27,7 +27,7 @@ assert.deepEqual([...got].sort((a, b) => a - b), [8, 9, 10], "8~10칸이 골고�
 // 순찰 인식(1층): 복도에서 걸어서 8칸까지, 9칸은 못 봄. 벽 너머 옆 교실(돌아가면 먼 곳)은 못 봄
 assert.equal(nextTarget(F1a, { x: 20, y: 56 }, [{ id: "A", x: 28, y: 56 }], null, 0)?.id, "A", "8칸은 알아챔");
 assert.equal(nextTarget(F1a, { x: 20, y: 56 }, [{ id: "A", x: 29, y: 56 }], null, 0), null, "9칸은 못 알아챔");
-assert.equal(nextTarget(MAPS[2], { x: 24, y: 49 }, [{ id: "A", x: 28, y: 49 }], null, 0), null, "벽 너머 옆 교실은 못 봄");
+assert.equal(nextTarget(MAPS[2], { x: 15, y: 49 }, [{ id: "A", x: 11, y: 49 }], null, 0), null, "벽 너머 옆 교실은 못 봄");
 { const at2 = ch => { for (let y = 0; y < MAPS[2].length; y++) { const x = MAPS[2][y].indexOf(ch); if (x >= 0) return [x, y]; } };
   for (const ch of "DBPEUFNO") { const q = at2(ch); if (q) assert.ok(!monsterTile(MAPS[2], ...q), ch + " 가구를 지나감"); } }
 // 순찰 인식 범위: 걸어서 6칸. 벽 너머(직선 2칸이지만 돌아가면 8칸)는 못 봄

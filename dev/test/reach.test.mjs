@@ -2,7 +2,7 @@
 // 퍼즐 칸과 모든 단서 칸이 '서 있을 수 있는 칸 + 상하좌우 1칸' 안에 있는지 확인
 import { MAPS } from "../game/maps.js";
 import { buildPuzzles, clueSpots } from "../game/puzzles.js";
-const WALK = c => c && !"#DGjBTLHPEUFNO".includes(c) ; // 사물함 H는 숨기용이라 지나가는 길에서 뺌(사물함 안에서 조사하는 일은 없다고 봄)
+const WALK = c => c && !"#DGjBTLHPEUFNOpIgqexoh".includes(c) ; // 사물함 H는 숨기용이라 지나가는 길에서 뺌(사물함 안에서 조사하는 일은 없다고 봄)
 let bad = 0;
 for (const seed of [1, 7, 12345, 999]) for (const [code, no] of [["AAAA", 1], ["BCDE", 2], ["ZZZZ", 6]]) {
   const PZ = buildPuzzles(seed, code, no);

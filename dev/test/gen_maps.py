@@ -14,7 +14,67 @@ RX, VC = (90, 98), (85, 88)                                        # 오 교실�
 
 # 방 꾸밈(교실 안 좌표 u: 긴 쪽 0=칠판 쪽, v: 짧은 쪽 0=안쪽 벽 D-1=복도 쪽). 새 가구:
 # P 컴퓨터 책상 · E 이젤 · U 좌대(석고상) · F 전시 패널(그림) · N 보건실 침대 · O 복사기
+def tail(put, n):                                            # 뒤쪽 사물함(가운데는 숨을 수 있는 H)
+    for v in range(D): put(n - 1, v, 'L')
+    put(n - 1, D // 2, 'H')
+def mk_office(du0, ch, w=2):                                      # 작은 교무실: 칠판·교탁, 2×3 책상 묶음(복도 쪽으로 짧은 면), 복사기
+    def f(put, n):
+        for v in range(2, D - 2): put(0, v, 'B')
+        for v in (4, 5): put(2, v, 'T')
+        for du in range(du0, du0 + w):
+            for v in ((3, 4, 5) if w == 2 else (2, 3, 4, 5, 6)): put(du, v, ch)
+        put(n - 2, 1, 'O'); tail(put, n)
+    return f
+def s_principal(put, n):                                     # 교장실: 서류장 · 집무 책상(의자) · 회의 탁자(양옆 의자)
+    for u in range(1, n - 1): put(u, 0, 'L')
+    for u in range(1, n - 1):
+        for v in (2, 3): put(u, v, 'D')
+    put(2, 1, 'h')
+    for u in (2, 3):
+        for v in (5, 6): put(u, v, 'D')
+    for v in (5, 6): put(1, v, 'h'); put(4, v, 'h')
+def s_toilet(put, n):                                        # 화장실(폭 2): 문 쪽 줄은 비우고 안쪽 줄에 칸·세면대
+    for v in (0, 1, 3, 4): put(1, v, 'e')
+    for v in (6, 7): put(1, v, 'g')
+def s_broadcast(put, n):                                     # 방송실: 장비가 안쪽·양쪽 벽에 붙음, 가운데에 조정 책상
+    for u in range(n): put(u, 0, 'x')
+    for v in range(1, 6): put(0, v, 'x'); put(n - 1, v, 'x')
+    for u in (2, 3, 4): put(u, 1, 'D')
+    put(3, 2, 'h')
+def s_health2(put, n):                                       # 보건실: 문(u=5) 왼쪽에 침대, 침대 오른쪽은 칸막이, 문 맞은편 벽에 교사 집무 자리
+    for v in range(4, D): put(4, v, 'I')
+    put(2, 6, 'N'); put(2, 7, 'N')
+    put(4, 0, 'p'); put(5, 0, 'p'); put(4, 1, 'h'); put(5, 1, 'h')
+def s_tlounge(put, n):                                       # 교사 휴게실: 가운데 회의 책상+의자, 오른쪽 위에 싱크대·정수기
+    for u in (2, 3):
+        for v in (3, 4, 5): put(u, v, 'D')
+        put(u, 2, 'h'); put(u, 6, 'h')
+    for v in (3, 4, 5): put(1, v, 'h'); put(4, v, 'h')
+    put(n - 1, 0, 'g'); put(n - 2, 0, 'q')
+def s_support(put, n):                                       # 통합지원반(폭 5): 작은 교실
+    for v in range(2, D - 2): put(0, v, 'B')
+    put(1, 4, 'T')
+    for v in (1, 3, 5, 7): put(2, v, 'D')
+    tail(put, n)
+def s_counsel(put, n):                                       # 상담실: 책장, 작은 탁자와 의자
+    for u in range(1, n - 1): put(u, 0, 'L')
+    for v in (3, 4): put(2, v, 'D'); put(1, v, 'h'); put(3, v, 'h')
+def s_student(put, n):                                       # 학생부 교무실(폭 5): 컴퓨터 책상 2줄
+    for v in (3, 4, 5): put(1, v, 'P'); put(3, v, 'P')
+    put(n - 1, 1, 'O')
+def s_artlab(put, n):                                        # 미술과 연구실: 가운데 회의 탁자, 문 맞은편 벽에 마주 본 칸막이 컴퓨터 책상 2개
+    put(2, 0, 'p'); put(3, 0, 'p'); put(2, 1, 'h'); put(3, 1, 'h')
+    for u in (2, 3):
+        for v in (3, 4, 5): put(u, v, 'D')
+    for v in (3, 4, 5): put(1, v, 'h'); put(4, v, 'h')
+def s_artlounge(put, n):                                     # 미술과 휴게실: 원탁 1개와 의자
+    put(2, 5, 'o')
+    for u, v in ((1, 5), (3, 5), (2, 4), (2, 6)): put(u, v, 'h')
+CUSTOM = {'principal': s_principal, 'toilet': s_toilet, 'broadcast': s_broadcast, 'health2': s_health2, 'tlounge': s_tlounge,
+          'support': s_support, 'counsel': s_counsel, 'student': s_student, 'artlab': s_artlab, 'artlounge': s_artlounge,
+          'office2': mk_office(4, 'p'), 'office_s': mk_office(4, 'P', 1)}
 def furnish(put, n, horiz, style):
+    if style in CUSTOM: CUSTOM[style](put, n); return
     if style == 'gallery':                                   # 안쪽 벽을 따라 그림 패널, 가운데 줄에 좌대
         for u in range(1, n - 1, 2): put(u, 0, 'F')
         for u in range(3, n - 2, 4): put(u, 4, 'U')
@@ -73,7 +133,7 @@ def floor_map(f, spec):
             for x in range(x0, x1 + 1): g[y][x] = c
     fill(1, HC[0], VC[1], HC[1], '.'); fill(VC[0], VTOP, VC[1], HC[1], '.')   # 가로·세로 복도
     rooms, local, areas = [], {}, []
-    def room(name, x0, y0, x1, y1, side, kind='.', style='class'):
+    def room(name, x0, y0, x1, y1, side, kind='.', style='class', dl=None, link=None):
         # 교실 안 좌표 (u: 긴 쪽, 0=칠판 쪽 / v: 짧은 쪽, D-1=복도 쪽) → 지도 좌표
         horiz = side in ('top', 'bot'); n = (x1 - x0 + 1) if horiz else (y1 - y0 + 1)
         def at(u, v):
@@ -91,22 +151,24 @@ def floor_map(f, spec):
             for u in range(n): x, y = door(u); g[y][x] = '.'
             areas.append({"kind": "gallery", "x0": x0, "y0": y0, "x1": x1, "y1": y1, "name": name}); return
         doors = [door(1)] + ([door(n - 2)] if kind == '.' else [])
+        if dl is not None: doors = [door(u) for u in dl]                # 문 자리를 직접 정함(교실 안 긴 쪽 좌표)
         for x, y in doors: g[y][x] = '+' if kind == '.' else kind
-        rooms.append({"name": name, "door": list(doors[0])})
+        if link: g[link[1]][link[0]] = '+'                                 # 다른 방 안쪽에서만 드나드는 문
+        rooms.append({"name": name, "door": list((doors or [link])[0])})
     slots = {}
     for i, (a, b) in enumerate(TOP):
         slots[f"위{i+1}"] = (a, TY[0], b, TY[1], 'top'); slots[f"아래{i+1}"] = (a, BY[0], b, BY[1], 'bot')
     for i, (a, b) in enumerate(VROWS):
         slots[f"오{i+1}"] = (RX[0], a, RX[1], b, 'right')
     used = set()
-    for name, parts, kind, *st in spec.get("rooms", []):  # parts: 합칠 칸 이름들 또는 직접 좌표, st: 꾸밈 스타일
+    for name, parts, kind, *st in spec.get("rooms", []):  # parts: 합칠 칸 이름들 또는 직접 좌표, st: 꾸밈 스타일(+문 옵션)
         if isinstance(parts, tuple): x0, y0, x1, y1, side = parts
         else:
             ss = [slots[p] for p in parts]; used.update(parts)
             x0, y0, x1, y1, side = min(s[0] for s in ss), min(s[1] for s in ss), max(s[2] for s in ss), max(s[3] for s in ss), ss[0][4]
-        room(name, x0, y0, x1, y1, side, kind, st[0] if st else 'class')
+        room(name, x0, y0, x1, y1, side, kind, st[0] if st else 'class', **(st[1] if len(st) > 1 else {}))
     for s, (x0, y0, x1, y1, side) in slots.items():      # 이름 없는 나머지 교실(임시 이름)
-        if s in used or s in spec.get("skip", ()): continue
+        if s in used or spec.get("skip") == "ALL" or s in spec.get("skip", ()): continue
         room(f"{f}층 {s}", x0, y0, x1, y1, side)
     # 계단: 올라가는 계단(C·K·R)과 내려가는 계단(V·W·X)을 각 2칸 너비로 나란히. 갈 수 없는 쪽(1층 아래, 4층 위, 3층 중앙 위)은 만들지 않음
     def stairs(x, y, up, down, can_up, can_down, gap=0):  # (x, y)부터 세로 2칸: 왼쪽 2칸 위로, (gap칸 띄우고) 오른쪽 2칸 아래로
@@ -130,7 +192,7 @@ def floor_map(f, spec):
         else:                                              # 숨는 사물함 앞이 이젤·책상 등으로 막혀 있으면 그 가구를 치워 들어갈 수 있게
             nb = [(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= y + dy < H and 0 <= x + dx < len(g[0])]
             if not any(g[b][a] in '.,mz' for a, b in nb):
-                a, b = next((a, b) for a, b in nb if g[b][a] in 'EDPUNOA'); g[b][a] = '.'
+                a, b = next((a, b) for a, b in nb if g[b][a] in 'EDPUNOApIgqexoh'); g[b][a] = '.'
     for x, y in spec.get("walls", []): g[y][x] = 'Y'       # 벽에 붙은 온도계(단서)
     return [''.join(r) for r in g], rooms, areas
 
@@ -224,34 +286,55 @@ def sculpture_rooms(g, rooms):
     for y in range(H2):                                       # 미로 벽은 w(조각상·책상 더미). 바깥 벽(#)과 구분
         for x in range(W2): g[y2a + y][RX[0] + x] = 'w' if m[y][x] == '#' else m[y][x]
     rooms.append({"name": "조소 1실", "door": [RX[0] - 1, y1a + 23]}); rooms.append({"name": "조소 2실", "door": [RX[0] + 6, y1a - 1]})
+    # 조소 연구실: 1실 오른쪽 벽 문(98, y1a+3)으로만 드나드는 작은 방(2실 바로 아래). 책상 1개에 컴퓨터 2대가 마주 봄, 재료 선반
+    ly = y1a + 3; g[ly][RX[1]] = '+'
+    for y in range(y1a + 1, y1a + 7):
+        for x in range(RX[1] + 1, RX[1] + 8): g[y][x] = 'm'
+    for x in range(RX[1] + 1, RX[1] + 8): g[y1a + 1][x] = 'L'
+    for y in range(y1a + 2, y1a + 7): g[y][RX[1] + 7] = 'L'
+    g[y1a + 3][RX[1] + 3] = g[y1a + 4][RX[1] + 3] = 'P'
+    for x, y in ((RX[1] + 2, y1a + 6), (RX[1] + 5, y1a + 6), (RX[1] + 6, y1a + 5)): g[y][x] = 'A'
+    rooms.append({"name": "조소 연구실", "door": [RX[1], ly]})
 
 TD = (2, 4)                                               # 퍼즐 칸 = 교탁 가운데
 LOCK_CORR = [(12, 70), (33, 67), (88, 60), (85, 20)]     # 복도 사물함(복도 가장자리)
 A = lambda *names: list(names)
-# 층별 교실(선생님 배치표). (이름, 합칠 칸 또는 좌표, 문 종류, 꾸밈). 문 종류: . 보통, G 보충학습실, a·b·c 열쇠로 여는 방
+# 층별 교실(선생님 배치표). (이름, 합칠 칸 또는 좌표, 문 종류, 꾸밈, {문 옵션}). 문 종류: . 보통, G 보충학습실, a·b·c 열쇠로 여는 방
+# 위 칸 좌표 Tp(x0, x1), 아래 칸 좌표 Bt(x0, x1). 방 사이엔 벽 1칸. 화장실 블록은 세 층 모두 x 79~83(남 79~80, 여 82~83)
+Tp = lambda x0, x1: (x0, TY[0], x1, TY[1], 'top')
+Bt = lambda x0, x1: (x0, BY[0], x1, BY[1], 'bot')
+WC = lambda: [("남자 화장실", Tp(79, 80), '.', 'toilet', {"dl": [0]}), ("여자 화장실", Tp(82, 83), '.', 'toilet', {"dl": [0]})]
 SPEC = {
   1: {"rooms": [("과학실", A("위1", "위2"), '.', 'lab'), ("과학준비실", A("위3"), '.', 'storage'),
-                ("예원갤러리", A("위4", "위5"), '.', 'gallery'), ("작품 보관실", A("위6"), '.', 'artpile'),
-                ("등사실", A("아래1"), '.', 'print'), ("보충학습실", A("아래2"), 'G'), ("행정실", A("아래3"), '.', 'office'),
+                ("예원갤러리", A("위4", "위5"), '.', 'gallery'), ("작품 보관실", Tp(72, 77), '.', 'artpile'), *WC(),
+                ("등사실", A("아래1"), '.', 'print'), ("보충학습실", Bt(14, 18), 'G'), ("교장실", Bt(20, 25), '.', 'principal'),
+                ("행정실", A("아래3"), '.', 'office'),
                 ("소묘 1실", (46, BY[0], 64, BY[1], 'bot'), '.', 'easel'), ("소묘 2실", (66, BY[0], 83, BY[1], 'bot'), '.', 'easel')],
-      "skip": ("아래4", "아래5", "아래6", "오1", "오2", "오3", "오4"),          # 오1~4는 조소 1·2실(따로 만듦)
+      "skip": "ALL",                                                                  # 오1~4는 조소 1·2실(따로 만듦)
       "put": {("과학실", *TD): '1', ("소묘 1실", *TD): '2', ("", 41, 74): '4'},   # 3은 조소 2실 맨 끝, 4는 현관 탈출문
       "lockers": LOCK_CORR},
-  2: {"rooms": [("2-1반", A("위1"), '.'), ("2교무실", A("위2"), '.', 'office'), ("보건실", A("위3"), 'a', 'health'),
-                ("보충학습실", A("위4"), 'G'), ("아르떼라운지", A("위5", "위6"), '.', 'lounge'),
-                ("2-2반", A("아래1"), '.'), ("2-3반", A("아래2"), '.'), ("2-4반", A("아래3"), '.'), ("2-5반", A("아래4"), '.'),
-                ("3-4반", A("아래5"), '.'), ("3-5반", A("아래6"), '.'),
+  2: {"rooms": [("2-1반", A("위1"), '.'), ("2교무실", Tp(14, 21), '.', 'office2'), ("보건실", Tp(23, 30), 'a', 'health2', {"dl": [5]}),
+                ("방송실", Tp(32, 38), '.', 'broadcast'),
+                ("아르떼라운지", Tp(46, 70), '.', 'lounge'), ("보충학습실", Tp(72, 77), 'G'), *WC(),
+                ("2-2반", A("아래1"), '.'), ("2-3반", A("아래2"), '.'), ("2-4반", A("아래3"), '.'),
+                ("2-5반", Bt(40, 51), '.'), ("3-4반", Bt(53, 64), '.'), ("3-5반", Bt(66, 77), '.'), ("통합지원반", Bt(79, 83), '.', 'support'),
                 ("서양화 1실", A("오1", "오2"), '.', 'easel'), ("서양화 2실", A("오3", "오4"), '.', 'easel')],
-      "put": {("아르떼라운지", *TD): '1', ("보건실", *TD): '2', ("2교무실", *TD): '3',
+      "skip": "ALL",
+      "put": {("아르떼라운지", *TD): '1', ("보건실", 3, 2): '2', ("2교무실", *TD): '3',
               ("2-3반", *TD): '4', ("서양화 1실", *TD): '5'},                         # 4·5는 쉬움 전용(엘니뇨 채점표·사막 모래병)
-      "walls": [(66, TY[0] - 1), (76, TY[0] - 1)],                                    # 아르떼라운지 위쪽 벽 온도계 2개
+      "walls": [(50, TY[0] - 1), (60, TY[0] - 1)],                                    # 아르떼라운지 위쪽 벽 온도계 2개(왼쪽 A·오른쪽 B)
       "lockers": LOCK_CORR},
-  3: {"rooms": [("1교무실", A("위1"), '.', 'office'), ("본교무실", A("위2", "위3"), '.', 'office'), ("평가실", A("위4"), 'b', 'office'),
-                ("만화실", A("위5"), '.', 'pc'), ("애니메이션실", A("위6"), '.', 'pc'),
-                ("1-1반", A("아래1"), '.'), ("1-2반", A("아래2"), '.'), ("1-3반", A("아래3"), '.'), ("1-4반", A("아래4"), '.'), ("1-5반", A("아래5"), '.'),
-                ("3교무실", A("아래6"), 'c', 'office'), ("한국화 1실", A("오1", "오2"), '.', 'ink'), ("한국화 2실", A("오3", "오4"), '.', 'ink'),
-                ("보충학습실", (40, BY[0], 44, BY[1], 'bot'), 'G')],                   # 중앙 계단 맞은편 빈 공간
-      "put": {("본교무실", *TD): '1', ("만화실", *TD): '2', ("평가실", *TD): '3', ("3교무실", *TD): '4', ("3교무실", 9, 7): '5'},
+  3: {"rooms": [("보충학습실", Tp(1, 5), 'G'), ("1교무실", Tp(7, 12), '.', 'office_s'), ("본교무실", Tp(14, 31), '.', 'office'),
+                ("교사 휴게실", Tp(33, 38), '.', 'tlounge'), ("평가실", Tp(46, 51), 'b', 'office_s'),
+                ("만화실", Tp(53, 64), '.', 'pc'), ("애니메이션실", Tp(66, 77), '.', 'pc'), *WC(),
+                ("1-1반", A("아래1"), '.'), ("1-2반", A("아래2"), '.'), ("1-3반", A("아래3"), '.'),
+                ("1-4반", Bt(40, 51), '.'), ("1-5반", Bt(53, 64), '.'),
+                ("상담실", Bt(66, 70), '.', 'counsel'), ("3교무실", Bt(72, 77), 'c', 'office_s'), ("학생부 교무실", Bt(79, 83), '.', 'student'),
+                ("한국화 1실", (RX[0], 42, RX[1], 55, 'right'), '.', 'ink'), ("한국화 2실", (RX[0], 27, RX[1], 40, 'right'), '.', 'ink'),
+                ("미술과 연구실", (RX[0], 56, RX[1], 61, 'right'), '.', 'artlab'),
+                ("미술과 휴게실", (RX[0], 63, RX[1], 66, 'right'), '.', 'artlounge', {"dl": [], "link": (94, 62)})],
+      "skip": "ALL",
+      "put": {("본교무실", *TD): '1', ("만화실", *TD): '2', ("평가실", *TD): '3', ("3교무실", *TD): '4', ("3교무실", 4, 7): '5'},
       "lockers": LOCK_CORR},
 }
 
@@ -266,6 +349,7 @@ names = ["(없음)", "1층", "2층", "3층"]
 out = ["// 층별 지도(test/gen_maps.py가 만듦 — 고칠 땐 생성기를 고치고 다시 실행). 학생 화면과 교사 작은 지도가 함께 쓴다.",
        "// # 벽 . 바닥 , 잠긴 방·옥상 바닥(단서 안 놓임) + 교실 문 a·b·c 열쇠로 여는 문 r 옥상 문(비밀번호) H 사물함(숨기)",
        "// B 칠판 T 교탁 D 책상 L 사물함·선반 P 컴퓨터 책상 E 이젤 U 좌대 F 전시 패널 N 침대 O 복사기 — 단서는 칠판·책상·컴퓨터·이젤에 놓임",
+       "// p 칸막이 컴퓨터 책상 I 칸막이 g 싱크대 q 정수기 e 화장실 칸 x 방송 장비 o 원탁 h 의자",
        "// 1~5 퍼즐 칸(그 층 퍼즐 번호) S 현관(시작·탈출) 올라가는 계단 C 중앙 K 모서리 R 우측 / 내려가는 계단 V 중앙 W 모서리 X 우측",
        "// j 보충수업실 안 G 보충수업실 문(옆에서 구출). m 조소 1실 바닥 Q 조각상 처음 자리 z 조소 2실(어두운 미로) — 보충쌤 못 들어옴",
        "export const MAPS = ["]
