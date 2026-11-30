@@ -31,3 +31,12 @@ def wall(name, out):  # 벽 앞면: 위쪽 어두운 띠를 빼고 아래 48줄�
     face.convert("RGB").resize((32, 24), Image.BOX).save(f"{OUT}/{out}.png")
 for n, o in [("w00", "wall_0"), ("w01", "wall_1"), ("w08", "wall_2")]:
     wall(n, o)
+
+# 필드 단서 물건(k): 책상 위에 놓일 작은 그림 16×16 정도로 줄임. 가장자리 선명하게
+def clue(name, out, target=18):
+    im = Image.open(f"{ENV}/{name}.png").convert("RGBA"); im = im.crop(im.getbbox())
+    s = target / max(im.width, im.height)
+    sm = box(im, max(1, round(im.width * s)), max(1, round(im.height * s)))
+    cv = Image.new("RGBA", (32, 32), (0, 0, 0, 0)); cv.paste(sm, ((32 - sm.width) // 2, (32 - sm.height) // 2), sm); cv.save(f"{OUT}/{out}.png")
+for i in range(16):
+    clue(f"k{i:02d}", f"clue_{i}")

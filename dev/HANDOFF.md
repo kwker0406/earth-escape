@@ -210,3 +210,7 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - 바닥·문·책상·사물함·갤러리 그림 액자(framed)는 그대로. 벽은 변형 3종(해시로 섞임), 칠판은 v=0·1·2에 3종(c 시리즈: 글씨 없는 깨끗한 판, 가운데 칸을 되풀이해도 티가 덜 남).
 - 칠판(B)은 벽에 딱 붙여 그리고(x=0), 교탁(T)은 칠판 가운데 1칸(gen_maps의 put(2, 4, "T")).
 - 위쪽 벽 칠판은 벽 앞면(wall())에 그려지고(hbm/paintBoard), B 칸은 분필 받침대만. 옆벽(세로) 칠판은 B 칸에 그려 벽에 붙임.
+
+## 도트 UI·필드 단서 (추가)
+- 필드 단서: `art/tex/clue_0..15.png`(PixelLab 16종, `build_tex.py`의 `clue()`로 18px→32px 캔버스). `index.html`의 `clueMark`가 칸 해시로 고르고 `pixStar`(네모 점 별빛)를 얹음. 칠판 "B"는 분필 점, 온도계 "Y"는 별빛만. `tiles.js`가 `tex`를 export.
+- UI: 갤무리11(`fonts/galmuri11*.woff2`, OFL) + `<style>` 맨 끝 "도트 UI" 블록(모서리 0, 그라데이션·번짐 제거, 3칸 테두리, 단단한 그림자, `!important`로 앞 규칙을 덮음). 이모지 아이콘은 그대로(도트 아이콘 교체는 다음 버전).

@@ -210,6 +210,53 @@
   #pz .lever.down .knob::after { top:44px; background:radial-gradient(circle at 35% 30%, #a8d8ff, #2a7ac0 60%, #123a66); }
   #pz .seqshow { font-family:"Courier New", ui-monospace, monospace; padding:8px; border-radius:8px; background:#08160d; border:2px solid #1f4a30; color:#7dffa0; text-shadow:0 0 8px #3cff7a99; }
   #end { background:#0f1a14f5; text-align:center; align-items:center; justify-content:center; }
+  /* ═══ 도트 UI: 둥근 모서리·그라데이션·번짐을 없애고 갤무리 글꼴 + 칸 단위 테두리·그림자 ═══ */
+  @font-face { font-family:"Galmuri"; src:url("fonts/galmuri11.woff2") format("woff2"); font-weight:400; font-display:swap; }
+  @font-face { font-family:"Galmuri"; src:url("fonts/galmuri11-bold.woff2") format("woff2"); font-weight:700; font-display:swap; }
+  :root { --px:"Galmuri","Galmuri11","DungGeunMo",monospace; --pxl:#0b0912; }
+  body, input, button, .modal, #pz, #bag, #hud, #found, #acts { font-family:var(--px); font-weight:400; -webkit-font-smoothing:none; }
+  b, h1, h2, h3, .go, .tab, #acts button, .opt { font-weight:700; }
+  .modal *, #pz *, #bag *, #hud *, #acts *, #found *, #toast, .field, .big, #jailQ button { border-radius:0 !important; text-shadow:none !important; }
+  .modal img, #pz img, #bag img { image-rendering:pixelated; }
+  /* 상자: 3칸 두께 검정 테두리 + 안쪽 밝은 선 + 아래 어두운 선(= 도트 게임 창) */
+  .pzc, .card, .modal .tab, .modal .opt, .modal .close, #hud button, .lever, .wire, .modal .mmap, #pz .row2, .field {
+    border:3px solid var(--pxl) !important; box-shadow: inset 0 3px 0 #ffffff1c, inset 0 -3px 0 #0006 !important; background-image:none !important; }
+  .modal .go, #acts button, .big, .wheel button, .drop {
+    border:3px solid var(--pxl) !important; border-bottom-width:6px !important; background-image:none !important;
+    box-shadow: inset 0 3px 0 #ffffff55, inset 0 -3px 0 #0004 !important; }
+  .modal .go:active, #acts button:active, .big:active, .wheel button:active, .drop:active { transform:translateY(3px); border-bottom-width:3px !important; }
+  .modal .go, #acts button, .big { background:var(--hot) !important; color:#fff; }
+  #acts button:disabled { background:#4a4458 !important; color:#8a8298; }
+  .modal .tab[aria-pressed="true"], .modal .tab.on { background:var(--hot) !important; color:#fff; }
+  .modal .opt:hover, .modal .opt:active { background:#3a3150 !important; }
+  /* 창 제목 막대, 알림 */
+  #found > b, #toast { border:3px solid var(--pxl); background:#2a2238 !important; color:#ffe9a8; box-shadow:0 3px 0 #000a; }
+  #pz > h2 { border:3px solid #3a2c14; background:#c9a45c !important; color:#1d150a; box-shadow:inset 0 3px 0 #ffffff66, inset 0 -3px 0 #0004, 0 4px 0 #000a !important; }
+  /* 단서 종이: 번짐 없는 평평한 종이 + 검은 테두리 + 단단한 그림자 */
+  .paper { font-family:var(--px) !important; font-weight:400; font-size:17px; line-height:1.55; border:3px solid #1c1409; background-image:none !important; box-shadow:5px 5px 0 #000a !important; }
+  .paper.note { background:#ebe1c4 !important; } .paper.index { background:#e9e6d6 !important; } .paper.sketch { background:#e2dfd2 !important; }
+  .paper.plaque { background:#454a55 !important; font-family:var(--px) !important; border-color:#0d0f14; color:#e8e3d4; }
+  .paper.form { background:#efeadd !important; font-family:var(--px) !important; } .paper.label { font-family:var(--px) !important; background:#e3d39a !important; border:3px solid #5a4a1a; }
+  .paper.whisper { border:0; border-left:6px solid #6b5a8a; box-shadow:none !important; background:none !important; font-family:var(--px) !important; }
+  .paper { clip-path:none !important; }
+  .paper::before { box-shadow:none !important; background-image:none !important; } .paper::after { box-shadow:none !important; }
+  .ask, .hint, #pz .ask, #pz .hint { font-family:var(--px) !important; font-size:17px !important; line-height:1.6; }
+  .board { font-family:var(--px) !important; font-size:19px; border:6px solid #3a2410; border-bottom-width:10px; box-shadow:inset 0 0 0 3px #2b5a3f, 0 5px 0 #000a !important; }
+  /* 자물쇠: 놋쇠 상자 + 네모 고리 + 칸 눈금판 */
+  #pz .dials { background:#a98746 !important; border:4px solid #2b1f0b; box-shadow:inset 0 4px 0 #e0c27e, inset 0 -6px 0 #6d5424, 0 6px 0 #000a !important; }
+  #pz .dials::before { border:12px solid #8d939d !important; border-bottom:0 !important; box-shadow:inset 3px 0 0 #c9ced6, inset -3px 0 0 #565b66 !important; }
+  #pz .dial { background:#0d0d10 !important; border:3px solid #2b1f0b !important; color:#ffe27a; font-family:var(--px) !important; font-size:30px; box-shadow:inset 0 4px 0 #ffffff22, inset 0 -4px 0 #000 !important; }
+  #pz .wheel button { background:#c9a45c !important; border-color:#2b1f0b !important; color:#1d150a; }
+  #pz .row2 { background:#262a31 !important; border-color:#0b0d11 !important; }
+  #pz .row2 .field, #pz .seqshow { background:#06140a !important; border:3px solid #1f4a30 !important; color:#7dffa0; font-family:var(--px) !important; letter-spacing:.15em; box-shadow:inset 0 3px 0 #000a !important; }
+  #pz .go { background:#d65a44 !important; } #pz .opt { background:#2b2735 !important; border-left:9px solid #b8975a !important; font-family:var(--px) !important; }
+  #pz .lever { background:#1b1823 !important; } #pz .lever .knob { background:#2c2838 !important; border:3px solid #0b0912; width:30px; box-shadow:inset 3px 0 0 #5a556c; }
+  #pz .lever .knob::after { border-radius:0 !important; width:34px; height:20px; margin-left:-17px; box-shadow:inset 0 3px 0 #ffffff66, inset 0 -3px 0 #0005, 0 3px 0 #000a; border:3px solid #0b0912; }
+  #pz .lever.up .knob::after { top:-4px; background:#e8b830 !important; } #pz .lever.down .knob::after { top:50px; background:#3a8ad0 !important; }
+  .wire { font-family:var(--px); } .piece { border:2px solid var(--pxl); border-radius:0; image-rendering:pixelated; }
+  /* 가방·알림 카드 */
+  #bag summary { font-family:var(--px); } .pzc summary b { font-weight:700; }
+  .modal { background:#0d0b14fa !important; background-image:repeating-linear-gradient(0deg, #ffffff06 0 2px, transparent 2px 4px) !important; }
 </style>
 </head>
 <body>
@@ -257,7 +304,7 @@ import { phaseAt, spawnTile, stepToward, nextTarget, patrolStep, sightTiles, hos
   HIDE_WARN_MS, HIDE_MAX_MS, HIDE_COOLDOWN_MS, PLAYER_STEP_MS, CHASE_MS, SEEK_DIST, seekStep, doorWait, LOOK_MS, NOISE_SAY } from "./monsters.js";
 import { JAIL_QUESTIONS } from "./questions.js";
 import { CHARS, sprite } from "./sprites.js";
-import { drawTile, statue, onArt } from "./tiles.js";
+import { drawTile, statue, onArt, tex } from "./tiles.js";
 import { startIntro, playStory, introDone, resetIntro } from "./intro.js";
 import { initAudio, setMode, toggleMute, isMuted } from "./audio.js";
 import { buildPuzzles, check, clueSpots, clueOwner, dropSpot, scatter, miniGameOf, FLOOR_NAMES, MONSTER_FLOORS, ROLL } from "./puzzles.js";
@@ -1222,34 +1269,24 @@ function draw() {
   }
 }
 // 지도 위 단서: 가구 위에 놓인 쪽지(칠판이면 노란 분필 낙서, 벽 온도계면 별빛만) + 모서리의 작은 별빛. 밤에도 찾을 수 있게 은은한 빛이 숨 쉬듯 번짐
-function clueMark(ctx, ch, x, y, k, h) {
-  const gl = ctx.createRadialGradient(x, y, 0, x, y, T * 0.55); gl.addColorStop(0, `rgba(255,236,170,${0.22 + 0.2 * k})`); gl.addColorStop(1, "rgba(255,236,170,0)");
-  ctx.fillStyle = gl; ctx.fillRect(x - T * 0.55, y - T * 0.55, T * 1.1, T * 1.1);
-  if (ch === "Y") return sparkle(ctx, x, y, T * (0.24 + 0.16 * k), 0.6 + 0.4 * k);
-  ctx.save(); ctx.translate(x, y);
-  if (ch === "B") { // 칠판: 분필로 갈겨 쓴 두 줄
-    ctx.strokeStyle = `rgba(255,226,122,${0.75 + 0.25 * k})`; ctx.lineWidth = Math.max(1.5, T * 0.05); ctx.lineCap = "round"; ctx.beginPath();
-    for (const [dy, w] of [[-0.12, 0.26], [0.04, 0.2]]) { ctx.moveTo(-w * T, dy * T); for (let i = 1; i <= 6; i++) ctx.lineTo((-w + i * w / 3) * T, (dy + (i & 1 ? -0.035 : 0.035)) * T); }
-    ctx.stroke();
-  } else { // 쪽지: 살짝 비뚤게 놓인 낡은 종이, 접힌 귀퉁이, 글씨 줄
-    const w = T * 0.36, hh = T * 0.46, u = Math.max(1, T / 32);
-    ctx.rotate(((h % 5) - 2) * 0.13);
-    ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(-w / 2 + u, -hh / 2 + 2 * u, w, hh);
-    ctx.fillStyle = "#e9dfc2"; ctx.fillRect(-w / 2, -hh / 2, w, hh);
-    ctx.fillStyle = "#b9ad8c"; ctx.beginPath(); ctx.moveTo(w / 2, -hh / 2); ctx.lineTo(w / 2 - 4 * u, -hh / 2); ctx.lineTo(w / 2, -hh / 2 + 4 * u); ctx.fill(); // 접힌 귀퉁이
-    ctx.fillStyle = "#4a4236"; for (let i = 0; i < 4; i++) ctx.fillRect(-w / 2 + 2 * u, -hh / 2 + (3 + i * 3) * u, w - (i === 3 ? 7 : 4) * u, u);
+function clueMark(ctx, ch, x, y, k, h) { // 도트 단서: 책상 위 쪽지류 그림(PixelLab) + 네모 점으로 반짝이는 별빛. 번짐·그라데이션 없이 칸 단위로
+  const u = T / 32, q = n => Math.round(n * u), pulse = k > 0.66 ? 2 : k > 0.33 ? 1 : 0;
+  ctx.imageSmoothingEnabled = false;
+  if (ch === "Y") return pixStar(ctx, x, y, 3 + pulse * 2, u); // 벽 온도계: 별빛만
+  if (ch === "B") { // 칠판: 노란 분필로 갈겨 쓴 두 줄(칸 단위 점)
+    ctx.fillStyle = `rgba(255,226,122,${0.8 + 0.2 * k})`;
+    for (const [dy, w] of [[-4, 9], [1, 7]]) for (let i = 0; i < w * 2; i++) ctx.fillRect(x - q(w) + q(i) , y + q(dy + (i % 4 < 2 ? 0 : 1)), Math.max(1, q(1)), Math.max(1, q(1)));
+  } else { // 책상 위: 단서 종류(16가지)를 칸마다 다르게
+    const img = tex("clue_" + (Math.abs(h) % 16));
+    if (img) { ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fillRect(x - q(8), y + q(8), q(16), q(2)); ctx.drawImage(img, x - T / 2, y - T / 2 - q(1), T, T); }
+    else { ctx.fillStyle = "#e9dfc2"; ctx.fillRect(x - q(5), y - q(7), q(10), q(14)); ctx.fillStyle = "#4a4236"; for (let i = 0; i < 3; i++) ctx.fillRect(x - q(3), y - q(4) + q(i * 3), q(6), q(1)); }
   }
-  ctx.restore();
-  sparkle(ctx, x + T * 0.22, y - T * 0.26, T * (0.08 + 0.12 * k), 0.65 + 0.35 * k); // 모서리 별빛
+  pixStar(ctx, x + q(8), y - q(9), 2 + pulse * 2, u);
 }
-function sparkle(ctx, x, y, r, a) { // 네 갈래 흰 별 + 은은한 빛 번짐
-  if (r < 0.5) return;
-  ctx.save(); ctx.globalAlpha = a;
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r * 1.6); g.addColorStop(0, "rgba(255,255,255,0.75)"); g.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.6, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.beginPath();
-  for (let i = 0; i < 8; i++) { const ang = i * Math.PI / 4 - Math.PI / 2, d = i % 2 ? r * 0.22 : r; ctx.lineTo(x + Math.cos(ang) * d, y + Math.sin(ang) * d); }
-  ctx.closePath(); ctx.fill(); ctx.restore();
+function pixStar(ctx, x, y, r, u) { // 네 갈래 도트 별: 가운데 1점 + 십자(반지름 r점). 크기가 박자에 맞춰 커졌다 작아짐
+  ctx.fillStyle = "#fff"; const p = Math.max(1, Math.round(u)), c = (dx, dy) => ctx.fillRect(Math.round(x + dx * p), Math.round(y + dy * p), p, p);
+  for (let i = -r; i <= r; i++) { c(i, 0); c(0, i); } ctx.fillStyle = "#fff6c8"; c(0, 0);
+  ctx.fillStyle = "rgba(255,246,200,0.55)"; c(-1, -1); c(1, -1); c(-1, 1); c(1, 1);
 }
 const WALK_MS = 110; // 걸음 모션 한 박자(8장 = 두 걸음 약 0.9초)
 // 화면 위치가 목표 칸을 따라가는 중이면 걸음(1·2 번갈아), 아니면 서 있기(0)

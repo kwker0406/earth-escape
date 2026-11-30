@@ -8,7 +8,7 @@ export const onArt = cb => { artCb = cb; }; // 갤러리 그림을 불러올 때
 const artImg = i => ART[i] ??= Object.assign(new Image(), { onload: () => artCb(), src: `art/${ART_NAMES[i]}.jpg` }); // 갤러리가 처음 보일 때 불러옴(첫 화면 로딩을 늦추지 않게)
 // PixelLab으로 만든 그림(art/tex/*.png, dev/pixellab 참고). 아직 못 불러왔으면 null → 코드로 그린 기본 그림을 쓰고, 불러온 뒤 다시 그린다
 const TEX = {};
-const tex = n => { const t = TEX[n] ??= Object.assign(new Image(), { onload: () => artCb(), src: `art/tex/${n}.png` }); return t.complete && t.naturalWidth ? t : null; };
+export const tex = n => { const t = TEX[n] ??= Object.assign(new Image(), { onload: () => artCb(), src: `art/tex/${n}.png` }); return t.complete && t.naturalWidth ? t : null; };
 const inGallery = (f, x, y) => (AREAS[f] ?? []).some(a => x >= a.x0 && x <= a.x1 && y >= a.y0 && y <= a.y1);
 const WALL = "#", BOUND = "#+Gabcr", FURN = "DBTLHPEUFNOAwpIgqexoh"; // P 컴퓨터 책상 E 이젤 U 좌대 F 전시 패널 N 침대 O 복사기 A 그림 더미
 const hash = (x, y) => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
