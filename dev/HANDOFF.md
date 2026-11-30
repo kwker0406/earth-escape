@@ -231,3 +231,4 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - `build_tex.py`의 ICONS3 → `ic_{siren,eyes→미사용,locker,globe,flag,scientist,stopwatch,hourglass,party,pause,steth,warn,ghost}.png`. 매핑: 😱 siren, 👀 ghost, 🫣 locker, 🌐 globe, 🏁 flag, 👨‍🔬 scientist, ⏱ stopwatch, ⏳ hourglass, 🎉 party, ⏸ pause, 🩺 steth, ⚠ warn.
 - 코드로 그린 시계는 제거.
 - #alert는 왼쪽에 붙이고 폭을 팀원 목록만큼 줄여(세로 54%, 가로 66%) 겹침을 없앰. 긴 문구는 두 줄로 접힘.
+- #found("단서를 찾았다!")는 `top:30%`(알림 아래·캐릭터 위, 가운데). 아래쪽 배치는 가로 화면에서 조이스틱과 겹쳐 폐기.
