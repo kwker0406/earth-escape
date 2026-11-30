@@ -220,3 +220,8 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - `ui_frames.py`에 `panel_red/ok/gold` 추가. index.html 끝 CSS "안내창·미니게임 창에도 같은 도트 틀".
 - 적용: #alert(일반=금색, .mon=빨강), #toast, #found>b, .modal .sub/.fb(정답 초록·오답 빨강), .opt, #jailQ button, .wires, #jailMsg.
 - 미확인: #alert 실제 화면, 감옥(#jail) 창 캡처.
+
+## 마감 다듬기(감옥·알림·분필 가루·속삭임·이모지)
+- `art/ui/dust.png`(분필 가루 타일, `.board::before`), `paper_whisper.png`(.whisper 틀), `art/tex/ic_clock.png`(코드로 그린 시계; ⏱ ⏳).
+- 이모지 매핑 추가: 🩺→note 🌐→map 🫣→drawer 🎉→star 🏁→check 😱→megaphone 👀→magnifier 👨‍🔬→board ⏸→zzz (의미가 비슷한 기존 아이콘 재사용).
+- #jail .sub 틀, #alert 한 줄 맞춤(폰트 14px, 여백 축소).
