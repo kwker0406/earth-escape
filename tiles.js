@@ -161,15 +161,16 @@ function board(m, v) {
     if (!vert) { g.translate(S, 0); g.rotate(Math.PI / 2); } // 가로 칠판은 세로 칠판을 돌려서
     const a = vert ? n : e, b = vert ? s2 : w;                 // 칠판의 두 끝(이어지면 틀 없음). 돌리면 오른쪽 끝이 위로 감
     const y0 = a ? 0 : 3, y1 = b ? 32 : 29;
-    r(4, y0, 4, y1 - y0, "rgba(0,0,0,0.25)");                   // 벽에 진 그림자
-    if (tb) { // PixelLab 칠판: 윗끝·아랫끝 틀은 그대로, 가운데는 되풀이
+    if (tb) { // 벽에 딱 붙임(x=0), 그림자는 판 앞쪽 바닥에
+      r(22, y0 + 1, 3, y1 - y0 - 1, "rgba(0,0,0,0.22)"); // PixelLab 칠판: 윗끝·아랫끝 틀은 그대로, 가운데는 되풀이
       g.imageSmoothingEnabled = false; const h = tb.height, L = h - 16; let y = y0;
-      if (!a) { g.drawImage(tb, 0, 0, 22, 8, 6, y, 22, 8); y += 8; }
+      if (!a) { g.drawImage(tb, 0, 0, 22, 8, 0, y, 22, 8); y += 8; }
       const yEnd = y1 - (b ? 0 : 8);
-      while (y < yEnd) { const hh = Math.min(L, yEnd - y); g.drawImage(tb, 0, 8, 22, hh, 6, y, 22, hh); y += hh; }
-      if (!b) g.drawImage(tb, 0, h - 8, 22, 8, 6, yEnd, 22, 8);
+      while (y < yEnd) { const hh = Math.min(L, yEnd - y); g.drawImage(tb, 0, 8, 22, hh, 0, y, 22, hh); y += hh; }
+      if (!b) g.drawImage(tb, 0, h - 8, 22, 8, 0, yEnd, 22, 8);
       return;
     }
+    r(4, y0, 4, y1 - y0, "rgba(0,0,0,0.25)");
     r(6, y0, 18, y1 - y0, "#7a5230"); r(6, y0, 1, y1 - y0, "#4a2e16"); r(23, y0, 1, y1 - y0, "#4a2e16"); // 나무 틀
     if (!a) { r(6, y0, 18, 3, "#7a5230"); r(6, y0, 18, 1, "#a8784a"); }
     if (!b) r(6, y1 - 3, 18, 3, "#7a5230");

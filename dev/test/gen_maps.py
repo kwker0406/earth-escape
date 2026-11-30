@@ -21,7 +21,7 @@ def mk_office(du0, ch, w=2, board=True):                          # 작은 교�
     def f(put, n):
         if board:
             for v in range(2, D - 2): put(0, v, 'B')
-            for v in (4, 5): put(2, v, 'T')
+            put(2, 4, 'T')
         for du in range(du0, du0 + w):
             for v in ((3, 4, 5) if w == 2 else (2, 3, 4, 5, 6)): put(du, v, ch)
         put(n - 2, 1, 'O'); tail(put, n)
@@ -93,7 +93,7 @@ def furnish(put, n, horiz, style):
                 if u % 4 != 1: put(u, v, 'L')
         put(n - 1, D // 2, 'H'); return
     for v in range(2, D - 2): put(0, v, 'B')               # 칠판(화이트보드)
-    for v in (4, 5): put(2, v, 'T')                          # 교탁·부장 책상 2칸
+    put(2, 4, 'T')                          # 교탁 1칸(칠판 가운데)
     if style == 'office':                                    # 2×3 책상 묶음 위에 컴퓨터 6대(긴 방은 묶음 여러 개)
         for u0 in range(4, n - 3, 4):                         # 묶음 = 긴 쪽 2칸 × 짧은 쪽 3칸(복도 쪽으로 짧은 면)
             for du in range(2):
