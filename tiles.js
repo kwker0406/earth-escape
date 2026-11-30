@@ -166,7 +166,7 @@ function paintBoard(g, tb, a, b, x) {
   if (!b) g.drawImage(tb, 0, h - 8, 22, 8, x, yEnd, 22, 8);
 }
 function board(m, v) {
-  const tb = tex("board_" + [0, 1, 2][v]); // 칠판: 나무 틀 + 짙은 초록 판 + 분필 글씨 + 분필 받침. 이어진 쪽으로 길게, 칸마다 글씨가 다름
+  const tb = tex("board_0"); // 칠판: 나무 틀 + 짙은 초록 판 + 분필 글씨 + 분필 받침. 이어진 쪽으로 길게, 칸마다 글씨가 다름
   return art(`B${m}${v}${tb ? 1 : 0}`, (r, g) => {
     const vert = (m & 5) || !(m & 10), n = m & 1, s2 = m & 4, e = m & 2, w = m & 8;
     if (!vert && tb) { // 가로 칠판은 위쪽 벽 앞면에 달려 있고, 이 칸은 분필 받침대(턱)만
@@ -463,7 +463,7 @@ export function drawTile(ctx, map, f, x, y, px, py, T) {
   const c = map[y][x], K = kindsOf(map, f), k = K.k[y * map[0].length + x], put = cv => ctx.drawImage(cv, px, py, T + 1, T + 1);
   if (c === WALL || c === "Y") { // Y = 벽에 걸린 온도계
     const isW = n => n === WALL || n === "Y", below = map[y + 1]?.[x], edge = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]].reduce((m, [dx, dy, b]) => { const n = map[y + dy]?.[x + dx]; return n && !isW(n) ? m | b : m; }, 0);
-    put(wall(below && !isW(below) && !BOUND.includes(below) ? 1 : 0, edge, f === 0 ? 1 : 0, [0, 0, 0, 1, 0, 2, 0][hash(x, y) % 7], hbm(map, x, y), hash(x, y + 1) % 3)); // 아래가 문이면(세로 벽의 문) 앞면 없음
+    put(wall(below && !isW(below) && !BOUND.includes(below) ? 1 : 0, edge, f === 0 ? 1 : 0, [0, 0, 0, 1, 0, 2, 0][hash(x, y) % 7], hbm(map, x, y), 0)); // 아래가 문이면(세로 벽의 문) 앞면 없음
     if (c === "Y") put(thermo((x >> 3) & 1)); // 라운지 왼쪽(x 66) 온도계 A, 오른쪽(x 76) 온도계 B
     return;
   }
