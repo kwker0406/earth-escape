@@ -1209,7 +1209,7 @@ function draw() {
   for (const c of mySparkles()) {
     if (!see(c.x, c.y)) continue;
     const k = 0.5 + 0.5 * Math.sin(tw + c.x * 1.7 + c.y);
-    clueMark(ctx, MAP[c.y][c.x], (c.x - cx) * T + T / 2, (c.y - cy) * T + T / 2, k, c.x * 7 + c.y * 13);
+    clueMark(ctx, MAP[c.y][c.x], (c.x - cx) * T + T / 2, (c.y - cy) * T + T / 2, k, c.x * 7 + c.y * 13, c.x, c.y);
   }
   const monSeen = monR && see(Math.round(monR.x), Math.round(monR.y));
   if (monR && !mon.tid) { // 순찰 중: 괴물이 알아챌 수 있는 칸(걸어서 8칸, 벽에 막히면 제외)을 반투명 빨강으로. 보충쌤이 안 보여도 내 쪽으로 넘어온 범위는 보임
@@ -1269,13 +1269,20 @@ function draw() {
   }
 }
 // 지도 위 단서: 가구 위에 놓인 쪽지(칠판이면 노란 분필 낙서, 벽 온도계면 별빛만) + 모서리의 작은 별빛. 밤에도 찾을 수 있게 은은한 빛이 숨 쉬듯 번짐
-function clueMark(ctx, ch, x, y, k, h) { // 도트 단서: 책상 위 쪽지류 그림(PixelLab) + 네모 점으로 반짝이는 별빛. 번짐·그라데이션 없이 칸 단위로
+function clueMark(ctx, ch, x, y, k, h, tx, ty) { // 도트 단서: 책상 위 쪽지류 그림(PixelLab) + 네모 점으로 반짝이는 별빛. 번짐·그라데이션 없이 칸 단위로
   const u = T / 32, q = n => Math.round(n * u), pulse = k > 0.66 ? 2 : k > 0.33 ? 1 : 0;
   ctx.imageSmoothingEnabled = false;
   if (ch === "Y") return pixStar(ctx, x, y, 3 + pulse * 2, u); // 벽 온도계: 별빛만
-  if (ch === "B") { // 칠판: 노란 분필로 갈겨 쓴 두 줄(칸 단위 점)
-    ctx.fillStyle = `rgba(255,226,122,${0.8 + 0.2 * k})`;
-    for (const [dy, w] of [[-4, 9], [1, 7]]) for (let i = 0; i < w * 2; i++) ctx.fillRect(x - q(w) + q(i) , y + q(dy + (i % 4 < 2 ? 0 : 1)), Math.max(1, q(1)), Math.max(1, q(1)));
+  if (ch === "B") { // 칠판: 판 위에 분필로 쓴 손글씨 줄(노란 분필). 가로 칠판은 위쪽 벽 앞면, 세로 칠판은 이 칸 안
+    const isB = (dx, dy) => MAP[ty + dy]?.[tx + dx] === "B", hz = (isB(-1, 0) || isB(1, 0)) && !isB(0, -1) && !isB(0, 1);
+    const ox = x - T / 2, oy = hz ? y - T * 1.5 : y - T / 2; // 글씨를 쓸 칸의 왼쪽 위(가로 칠판은 위쪽 벽 칸)
+    const rows = hz ? [[14, 14], [19, 10], [24, 13]] : [[9, 11], [15, 8], [21, 12]], x0 = hz ? 6 : 6;
+    rows.forEach(([ry, w], r) => { // 짧은 획을 이어 단어처럼: 획 2~4점, 사이 1점 띄움, 가끔 한 점 흔들림
+      let c = x0 + (h + r) % 3, i = 0;
+      while (c < x0 + w) { const len = 3 + ((h >> (i + r)) & 1) * 2, dy = ((h >> (i + 2 * r)) & 3) === 0 ? 1 : 0;
+        ctx.fillStyle = r === 1 ? "#f4e9a4" : "#eef4ee";
+        ctx.fillRect(ox + q(c), oy + q(ry + dy), Math.max(1, q(len)), Math.max(1, q(1))); c += len + 1; i++; }
+    });
   } else { // 책상 위: 단서 종류(16가지)를 칸마다 다르게
     const img = tex("clue_" + (Math.abs(h) % 16));
     if (img) { ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fillRect(x - q(8), y + q(8), q(16), q(2)); ctx.drawImage(img, x - T / 2, y - T / 2 - q(1), T, T); }
