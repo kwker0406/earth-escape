@@ -40,3 +40,9 @@ def clue(name, out, target=18):
     cv = Image.new("RGBA", (32, 32), (0, 0, 0, 0)); cv.paste(sm, ((32 - sm.width) // 2, (32 - sm.height) // 2), sm); cv.save(f"{OUT}/{out}.png")
 for i in range(16):
     clue("p00", "clue_7", 10) if i == 7 else clue(f"k{i:02d}", f"clue_{i}")
+# UI 아이콘(이모지 대신): 알파 영역만 잘라 24px 정사각 캔버스에 맞춤
+ICONS = ["lock", "unlock", "keypad", "lever", "bag", "magnifier", "map", "bulb", "battery", "puzzle", "star", "flashlight", "key", "check", "note", "drawer"]
+for i, nm in enumerate(ICONS):
+    im = Image.open(f"{ENV}/u{i:02d}.png").convert("RGBA"); im = im.crop(im.getbbox())
+    s = 24 / max(im.width, im.height); sm = box(im, max(1, round(im.width * s)), max(1, round(im.height * s)))
+    cv = Image.new("RGBA", (24, 24), (0, 0, 0, 0)); cv.paste(sm, ((24 - sm.width) // 2, (24 - sm.height) // 2), sm); cv.save(f"{OUT}/ic_{nm}.png")

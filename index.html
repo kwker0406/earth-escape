@@ -263,6 +263,24 @@
   .pzc.done { opacity:1; } .pzc.done > summary { opacity:.6; }
   /* 출석부 '보충' 도장이 글자를 덮지 않게 아래 여백 */
   .paper.form { padding-bottom:54px; }
+  /* 이모지 → 도트 아이콘: 글자는 그대로 두고(시험·접근성) 눈에는 그림만 보이게 */
+  .ic { display:inline-block; width:1.3em; height:1.3em; vertical-align:-0.3em; overflow:hidden; white-space:nowrap; color:transparent !important; line-height:1; letter-spacing:0;
+    background-repeat:no-repeat; background-position:center; background-size:contain; image-rendering:pixelated; font-weight:400; text-shadow:none !important; }
+  #acts .ic { width:1.2em; height:1.2em; }
+  .ic.i-bag { background-image:url("art/tex/ic_bag.png"); }
+  .ic.i-battery { background-image:url("art/tex/ic_battery.png"); }
+  .ic.i-bulb { background-image:url("art/tex/ic_bulb.png"); }
+  .ic.i-check { background-image:url("art/tex/ic_check.png"); }
+  .ic.i-drawer { background-image:url("art/tex/ic_drawer.png"); }
+  .ic.i-key { background-image:url("art/tex/ic_key.png"); }
+  .ic.i-lock { background-image:url("art/tex/ic_lock.png"); }
+  .ic.i-magnifier { background-image:url("art/tex/ic_magnifier.png"); }
+  .ic.i-map { background-image:url("art/tex/ic_map.png"); }
+  .ic.i-note { background-image:url("art/tex/ic_note.png"); }
+  .ic.i-puzzle { background-image:url("art/tex/ic_puzzle.png"); }
+  .ic.i-star { background-image:url("art/tex/ic_star.png"); }
+  .ic.i-unlock { background-image:url("art/tex/ic_unlock.png"); }
+  #acts #bagBtn { background:#3a5f8a !important; }
 </style>
 </head>
 <body>
@@ -1157,7 +1175,8 @@ function paintBg(cx, cy, see, dpr) {
   for (const [x, y] of spots) { const gr = ctx.createRadialGradient(x, y, 0, x, y, T * 1.5);
     gr.addColorStop(0, "rgba(255,206,140,0.34)"); gr.addColorStop(1, "rgba(255,206,140,0)"); ctx.fillStyle = gr; ctx.fillRect(x - T * 1.5, y - T * 1.5, T * 3, T * 3); }
   ctx.globalCompositeOperation = "source-over";
-  ctx.font = `${T * 0.6}px sans-serif`; for (const [icon, x, y] of icons) ctx.fillText(icon, x, y);
+  ctx.font = `${T * 0.6}px sans-serif`; const IC = { "🔍": "magnifier", "🔒": "lock", "✅": "check" }; // 칸 위 표시: 도트 아이콘(안 불러와졌으면 이모지)
+  for (const [icon, x, y] of icons) { const im = tex("ic_" + IC[icon]), s = Math.round(T * 0.62); if (im) ctx.drawImage(im, Math.round(x - s / 2), Math.round(y - s / 2), s, s); else ctx.fillText(icon, x, y); }
   if (seenPz.length && playing()) markFound(seenPz);
   // 모이는 곳: 쓸 수 있는 계단·엘리베이터 1칸 안(바닥만). 올라가는 계단 연두, 내려가는 계단 하늘색, 엘리베이터 연보라
   for (let y = Math.floor(cy) - 1; y < Math.min(H, cy + VIEW_H + 2); y++)
@@ -1324,6 +1343,19 @@ function drawChar(o, av, nick, cx, cy, mine) {
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
   ctx.font = `bold ${Math.max(10, T * 0.32)}px sans-serif`;
   ctx.fillText(nick, px, py - T * 0.62 < 8 ? py + T * 0.62 : py - T * 0.62); // 맨 윗줄이면 이름표를 아래에
+}
+
+// ── 이모지를 도트 아이콘으로: 글이 바뀔 때마다 바꿔 끼움(.ic 안에는 원래 이모지 글자가 남아 있음) ──
+{
+  const ICM = {"🔍": "magnifier", "🎒": "bag", "🔒": "lock", "🔓": "unlock", "🗺": "map", "💡": "bulb", "🔋": "battery", "🧩": "puzzle", "✨": "star", "🔑": "key", "✅": "check", "📝": "note", "✏": "note", "📋": "note", "📜": "note", "🎲": "drawer"}, RE = /(🔍|🎒|🔒|🔓|🗺|💡|🔋|🧩|✨|🔑|✅|📝|✏|📋|📜|🎲)\uFE0F?/, REG = new RegExp(RE.source, "g");
+  const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "OPTION", "TITLE", "INPUT"]);
+  const fix = t => { if (!t.parentNode || SKIP.has(t.parentNode.nodeName) || t.parentNode.classList?.contains("ic") || !RE.test(t.data)) return;
+    const f = document.createDocumentFragment(); let last = 0; t.data.replace(REG, (m, e, at) => { f.append(t.data.slice(last, at)); const s = document.createElement("span"); s.className = "ic i-" + ICM[e]; s.textContent = m; f.append(s); last = at + m.length; });
+    f.append(t.data.slice(last)); t.replaceWith(f); };
+  const sweep = root => { if (root.nodeType === 3) return fix(root); if (root.nodeType !== 1 || root.classList.contains("ic")) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = []; for (let n; (n = w.nextNode());) L.push(n); L.forEach(fix); };
+  sweep(document.body);
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData") fix(m.target); else m.addedNodes.forEach(sweep); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 </script>
 </body>
