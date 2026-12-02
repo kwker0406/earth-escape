@@ -392,7 +392,7 @@ import { phaseAt, spawnTile, stepToward, nextTarget, patrolStep, sightTiles, hos
   HIDE_WARN_MS, HIDE_MAX_MS, HIDE_COOLDOWN_MS, PLAYER_STEP_MS, CHASE_MS, SEEK_DIST, seekStep, doorWait, LOOK_MS, NOISE_SAY } from "./monsters.js";
 import { JAIL_QUESTIONS } from "./questions.js";
 import { CHARS, sprite } from "./sprites.js";
-import { drawTile, statue, onArt, tex } from "./tiles.js";
+import { drawTile, statue, onArt, tex, preloadTex } from "./tiles.js";
 import { startIntro, playStory, introDone, resetIntro } from "./intro.js";
 import { initAudio, setMode, toggleMute, isMuted } from "./audio.js";
 import { buildPuzzles, check, clueSpots, clueOwner, dropSpot, scatter, miniGameOf, FLOOR_NAMES, MONSTER_FLOORS, ROLL } from "./puzzles.js";
@@ -516,6 +516,7 @@ $("go").onclick = async () => {
       location.reload();
     });
     setInterval(tick, 500); tick();
+    await Promise.race([preloadTex(), new Promise(ok => setTimeout(ok, 4000))]); // 타일 그림을 미리 받음(느린 망에서도 4초까지만 기다림)
     $("join").classList.remove("on"); $("game").classList.add("on");
     resize(); requestAnimationFrame(loop);
     if (!introDone()) playStory({ $, el, avatar }).then(() => { // 처음 하는 기기: 이야기 → 혼자 연습 방(서버에는 안 씀)

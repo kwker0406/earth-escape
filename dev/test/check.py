@@ -17,6 +17,10 @@ def touch_drag(page, x0, y0, x1, y1, hold_ms):
     cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
 
 errors = []
+_root = pathlib.Path(__file__).resolve().parents[2]  # tiles.js의 TEX_LIST가 art/tex 파일과 같은지(새 그림을 넣고 목록을 깜빡하면 미리 받기에서 빠짐)
+_listed = set(re.findall(r'"([A-Za-z0-9_]+)"', re.search(r"TEX_LIST = \[(.*?)\]", (_root / "tiles.js").read_text(encoding="utf-8")).group(1)))
+_files = {f.stem for f in (_root / "art/tex").glob("*.png")}
+assert _listed == _files, f"TEX_LIST 불일치: 목록에만 {_listed - _files}, 파일에만 {_files - _listed}"
 def new_page(ctx):
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))

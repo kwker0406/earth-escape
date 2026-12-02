@@ -238,3 +238,10 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 ## 마무리 조정(2026-12-01)
 - 사이렌 아이콘: 빛살을 잘라 본체만 24px로(build_tex.py ICONS3의 siren 예외), `#alert .ic` 1.7em. 분필 가루(dust.png) 알파 상향.
 - 수업 리허설·당일 체크리스트: `dev/REHEARSAL.md`(실제 폰 시험 절차 포함). Firebase Spark 동시 접속 100(공식 문서).
+
+## 입장 때 타일 그림 미리 받기 (2026-12-02)
+- `tiles.js`의 `TEX_LIST`(art/tex 77장, 약 68KB)와 `preloadTex()`. `index.html` 입장 직전 `await Promise.race([preloadTex(), 4초])`. 느린 망에서도 4초 넘게 입장을 막지 않음.
+- `check.py` 맨 위에서 `TEX_LIST`가 `art/tex/*.png`와 같은지 검사 → **새 그림을 art/tex에 넣으면 목록에도 추가**(빠뜨리면 시험이 실패).
+- 측정(로컬): 게임 화면까지 요청 83→153, 1,060→1,123KB(+62KB). 텍스처 요청은 입장 전에 77장 모두 끝남(예전엔 7장 + 걷는 중 16요청).
+- 남은 지연 로딩: 캐릭터 방향 그림(`chars/<이름>_east.png` 등, 처음 그 방향으로 걸을 때) · 갤러리 jpg · 칠판 글꼴 462KB(A안, 아직 안 함).
+- perf(2026-12-02): 보통 60.2, 4배 39.7, 6배 40.3, 선생님 59.7, 오류 0.
