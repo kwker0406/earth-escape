@@ -243,6 +243,14 @@ function teacher(ctx, dir, frame) {
 // kind: 캐릭터 번호 또는 "teacher". dir: d·u·l·r. frame: 0 서 있기, 1~8 걸음(걷기 그림이 없으면 1·2만 씀)
 const TEACHER = { png: "teacher", walk: "dur" }; // 보충쌤: PixelLab 그림 chars/teacher_*.png (png를 "teacher"로 두면 씀. null이면 예전 48×48 코드 그림)
 const pngs = new Map(); // 주소 → 그림
+const loadPng = url => { let im = pngs.get(url); if (!im) { im = new Image(); im.waiting = []; im.onload = () => { im.waiting.forEach(f => f(im)); im.waiting = null; }; im.src = url; pngs.set(url, im); } return im; };
+// 캐릭터 그림(서 있기 4방향 + 걷기 그림이 있는 방향)을 미리 받음. kind: 아바타 번호 또는 "teacher". 이미 받았거나 받는 중이면 다시 안 받음
+export const preloadChar = kind => {
+  const ch = kind === "teacher" ? TEACHER : CHARS[kind]; if (!ch?.png) return Promise.resolve();
+  const name = { d: "south", u: "north", r: "east", l: "west" };
+  const files = [...Object.values(name), ...[...(ch.walk ?? "")].map(d => "walk_" + name[d])];
+  return Promise.all(files.map(f => new Promise(ok => { const im = loadPng(new URL(`./chars/${ch.png}_${f}.png`, import.meta.url).href); if (im.waiting) { im.waiting.push(ok); im.addEventListener("error", ok); } else ok(); })));
+};
 export function sprite(kind, dir = "d", frame = 0) {
   const key = `${kind}|${dir}|${frame}`;
   if (cache.has(key)) return cache.get(key);
@@ -258,8 +266,7 @@ export function sprite(kind, dir = "d", frame = 0) {
       if (walk) { const S = img.height; if (dir === "l") { ctx.translate(N, 0); ctx.scale(-1, 1); } ctx.drawImage(img, ((frame - 1) % (img.width / S)) * S, 0, S, S, 0, 0, N, N); ctx.setTransform(1, 0, 0, 1, 0, 0); }
       else ctx.drawImage(img, 0, frame ? -2 : 0, N, N);
       ctx.globalCompositeOperation = "destination-over"; painter(ctx).oval(64, 121, 22, 3, SHADOW); };
-    let im = pngs.get(url); // 같은 파일은 한 번만 받아서 풀기(서 있기·걸음 3장이 함께 씀)
-    if (!im) { im = new Image(); im.waiting = []; im.onload = () => { im.waiting.forEach(f => f(im)); im.waiting = null; }; im.src = url; pngs.set(url, im); }
+    const im = loadPng(url); // 같은 파일은 한 번만 받아서 풀기(서 있기·걸음 3장이 함께 씀)
     if (walk && im.waiting) return sprite(kind, dir, 0); // 걷기 그림을 받는 동안 빈 칸이 그려져 캐릭터가 사라졌다 나타남 → 서 있는 그림으로 대신(이 프레임은 저장하지 않음)
     im.waiting ? im.waiting.push(paint) : paint(im);
     cache.set(key, cv); return cv;

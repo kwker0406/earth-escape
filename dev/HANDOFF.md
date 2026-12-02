@@ -245,3 +245,10 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - 측정(로컬): 게임 화면까지 요청 83→153, 1,060→1,123KB(+62KB). 텍스처 요청은 입장 전에 77장 모두 끝남(예전엔 7장 + 걷는 중 16요청).
 - 남은 지연 로딩: 캐릭터 방향 그림(`chars/<이름>_east.png` 등, 처음 그 방향으로 걸을 때) · 갤러리 jpg · 칠판 글꼴 462KB(A안, 아직 안 함).
 - perf(2026-12-02): 보통 60.2, 4배 39.7, 6배 40.3, 선생님 59.7, 오류 0.
+
+## 캐릭터 그림도 입장 때 미리 받기 (2026-12-02)
+- `sprites.js`: `loadPng(url)`(받기·기다리는 목록 공용), `preloadChar(kind)`(서 있기 4방향 + 걷기 그림 있는 방향, kind는 아바타 번호 또는 "teacher"). `sprite()`는 같은 `loadPng`를 씀 → 중복 요청 없음.
+- `index.html`: 입장 직전 `Promise.race([Promise.all([preloadTex(), preloadChar(avatar), preloadChar("teacher")]), 4초])`. 팀원 그림은 `net.onTeam`에서 처음 보일 때 기다리지 않고 받음.
+- 측정(로컬): 게임 화면까지 chars 8개 135KB → 21개 666KB(+약 530KB), 전체 1,123→1,656KB. 4방향으로 걸어도 `chars/` 새 요청 0(예전엔 걷다 `bob_east` 등을 받음).
+- 보충쌤을 입장 때 받아 두므로 첫 등장(1분 30초 뒤)에 그림이 늦게 뜨던 위험이 없어짐.
+- perf: 보통 60.1, 4배 49.3, 6배 44.0, 선생님 60.2, 오류 0(편차 큼).
