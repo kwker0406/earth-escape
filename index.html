@@ -488,7 +488,8 @@ $("go").onclick = async () => {
     // 새로고침으로 숨기 제한·재사용 대기를 초기화하지 못하게 기기에 저장해 둔 값을 되살림
     try { ({ hideMs = 0, hideBlockUntil = 0 } = JSON.parse(localStorage.getItem("escape-hide-" + uid + code)) || {}); } catch {}
     save();
-    net.onTeam(t => { for (const id in t) { preloadChar(t[id].avatar); if (mates[id]) Object.assign(t[id], { rx: mates[id].rx, ry: mates[id].ry }); } mates = t; if ((drawTeam() || bagView === "map") && $("bag").classList.contains("on")) bagSoon(); }); // 팀원이 걸을 때마다 다시 그리지 않음
+    const teamLoads = []; let teamReadyOk; const teamReady = new Promise(ok => { teamReadyOk = ok; }); // 첫 팀원 목록이 오면 그 팀원들의 그림 받기가 입장 대기에 합류
+    net.onTeam(t => { for (const id in t) { teamLoads.push(preloadChar(t[id].avatar)); if (mates[id]) Object.assign(t[id], { rx: mates[id].rx, ry: mates[id].ry }); } mates = t; teamReadyOk(); if ((drawTeam() || bagView === "map") && $("bag").classList.contains("on")) bagSoon(); }); // 팀원이 걸을 때마다 다시 그리지 않음
     net.onMeta(m => {
       // 선생님이 '처음부터 다시'를 누름 → 쓰기를 멈추고, 선생님 쪽 지우기가 끝나면(resetting 해제) 새로고침해 새 게임으로
       if (PZ && m.seed != null && meta.seed != null && m.seed !== meta.seed && !resetWait) {
@@ -516,7 +517,7 @@ $("go").onclick = async () => {
       location.reload();
     });
     setInterval(tick, 500); tick();
-    await Promise.race([Promise.all([preloadTex(), preloadChar(avatar), preloadChar("teacher")]), new Promise(ok => setTimeout(ok, 4000))]); // 타일·내 캐릭터·보충쌤 그림을 미리 받음(느린 망에서도 4초까지만 기다림)
+    await Promise.race([Promise.all([preloadTex(), preloadChar(avatar), preloadChar("teacher"), teamReady.then(() => Promise.all(teamLoads))]), new Promise(ok => setTimeout(ok, 4000))]); // 타일·내 캐릭터·보충쌤·팀원 그림을 미리 받음(느린 망에서도 4초까지만 기다림)
     $("join").classList.remove("on"); $("game").classList.add("on");
     resize(); requestAnimationFrame(loop);
     if (!introDone()) playStory({ $, el, avatar }).then(() => { // 처음 하는 기기: 이야기 → 혼자 연습 방(서버에는 안 씀)
