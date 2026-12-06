@@ -276,3 +276,4 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - check.py: 온도계 붙이기, 지도 끌기(탭), 찍기 벌, 손전등 조사 추가. 화면 확인용 `shots/ui_therm.png`·`ui_map_placed.png`.
 - r1 문제는 팀마다 다름(온도 3개 × 항목 1개씩 합산). `check()`는 code형 숫자 답을 숫자로 비교(29 = 29.0).
 - teacher.html: 새 반 만들기 칸이 카드 밖으로 넘치던 것 수정(form 열 minmax(0,1fr), 입력 width 100%).
+- 단서 그림 크기를 가로세로 절반(넓이 1/4)으로 줄임(책상 T/2, 이젤 0.3T), 별빛도 그림 가까이.
