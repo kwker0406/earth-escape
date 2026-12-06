@@ -372,6 +372,21 @@ try:
                 assert "초 뒤에 다시" in box.inner_text(), "틀린 뒤 잠금이 안 됨"
                 g.wait_for_timeout(5200)  # 5초 잠금이 풀릴 때까지
             if pz["id"] == "r2": assert solved_r1[0], "r2 순서"
+            if pz["id"] == "f2a":  # 눈금 없는 온도계 → 단서(눈금 스티커)를 찾으면 '붙여볼까?' → 예 → 눈금
+                assert "눈금이 없는 온도계" in box.inner_text() and box.locator(".tick").count() == 0, "온도계에 눈금이 이미 있음"
+                g.evaluate("""() => { const db = fakeGet(), t = Object.values(db.sessions)[0].teams[JSON.parse(localStorage['escape-profile']).code]; (t.got ??= {})['f2a-0'] = 'x'; fakeSet(db); }""")
+                g.click("#pz .close"); g.wait_for_timeout(300); investigate("🔍"); box = g.locator("#pz")
+                assert "온도계 A의 단서를 찾았다. 온도계에 붙여볼까?" in box.inner_text(), "온도계 붙이기 질문이 안 뜸"
+                box.get_by_role("button", name="예").click(); g.wait_for_timeout(400)
+                assert box.locator(".tick").count() == 7 and "-18 ℃" in box.inner_text(), "온도계 눈금이 안 보임"; print("thermometer attach ✓"); g.screenshot(path=str(out / "ui_therm.png"))
+            if pz["id"] in ("f2b", "f3c"):  # 찍기 벌: 틀리면 경고 → 3초 뒤부터 추격(noise가 미래 시각)
+                n = len(pz["left"])
+                for k in range(n):
+                    box.locator(".cols > div").nth(0).locator("button").nth(k).click()
+                    box.locator(".cols > div").nth(1).get_by_role("button", name=pz["right"][(k + 1) % n], exact=True).click()
+                g.wait_for_timeout(400); fb = box.locator(".fb.no").inner_text(); nz = team()["progress"].get("noise")
+                assert ("거기 있구나" if pz["id"] == "f2b" else "감히 평가실에 들어가") in fb and nz is not None, f"찍기 벌 없음 {fb} {nz}"
+                print("guess penalty ✓", pz["id"], fb); g.wait_for_timeout(5200); calm()
             if pz["type"] == "code":
                 ins = box.locator("input")
                 if box.locator(".dial").count(): [ins.nth(k).fill(ch) for k, ch in enumerate(pz["answer"])]
@@ -385,6 +400,10 @@ try:
                 box.get_by_role("button", name="레버 고정하기").click()
             elif pz["type"] == "seq":
                 for ch in pz["answer"]: box.locator(".opt").nth(int(ch)).click()
+            elif pz["type"] == "map":  # 기호 카드를 누르고 띠를 눌러 놓기(끌기와 같은 동작)
+                for z, c in pz["answer"].items():
+                    box.locator(".mcards .mcard", has_text=c).click(); box.locator(f'.zone[data-zone="{z}"]').click()
+                assert not box.get_by_role("button", name="이대로 확인").is_disabled(); g.screenshot(path=str(out / "ui_map_placed.png")); box.get_by_role("button", name="이대로 확인").click()
             else:
                 for k in range(len(pz["left"])):
                     box.locator(".cols > div").nth(0).locator("button").nth(k).click()
@@ -424,6 +443,9 @@ try:
         ride(2, "K", "3층", "3층")
         mini_check(3)
         for i in range(len(PZS[3])): solve(3, i)
+        assert not g.evaluate("Object.values(fakeGet().sessions)[0].teams[JSON.parse(localStorage['escape-profile']).code].items?.flash"), "퍼즐만 풀고 손전등이 나옴(책상·사물함을 조사해야 함)"
+        set_pos(g, 57, 48, 3); investigate("🗄")  # 열린 책상 조사 → 손전등
+        g.wait_for_timeout(500)
         assert g.evaluate("Object.values(fakeGet().sessions)[0].teams[JSON.parse(localStorage['escape-profile']).code].items.flash.by === sessionStorage.fakeuid"), "손전등을 못 얻음"
         ride(3, "W", "2층", "2층"); ride(2, "W", "1층", "1층")
         # 조소 1실: 조각상을 밀면 팀 기록(progress.statues)이 바뀌고, 조사 → 되돌리기로 처음 자리

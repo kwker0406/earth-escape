@@ -129,6 +129,18 @@
   .lever .knob { width:44px; height:64px; display:grid; border-radius:10px; background:linear-gradient(#3a3150, #221d30); font-size:24px; }
   .lever.up .knob { place-items:start center; color:#ffd84a; } .lever.down .knob { place-items:end center; color:#7fc4ff; }
   .lever small { font-size:13px; color:var(--dim); }
+  .therms { display:flex; gap:10px; margin:10px 0; } .therm { flex:1; text-align:center; background:#0d0b14; border:2px solid var(--line); border-radius:12px; padding:8px 4px; font-size:13px; }
+  .tube { position:relative; width:26px; height:150px; margin:4px auto; border:2px solid #cfd8dc; border-radius:13px; background:#1b1626; overflow:visible; }
+  .tube .hg { position:absolute; left:6px; right:6px; bottom:4px; border-radius:6px; background:#e0443e; max-height:calc(100% - 8px); }
+  .tube .tick { position:absolute; left:100%; margin-left:4px; font-size:10px; color:#cfd8dc; line-height:0; } .tube .tick::before { content:""; position:absolute; right:100%; margin-right:3px; width:6px; border-top:1px solid #cfd8dc; top:0; }
+  .therm button { margin:4px 3px 0; padding:4px 12px; border-radius:8px; border:2px solid var(--line); background:#2a2340; color:var(--text); }
+  .mapbox { display:flex; gap:8px; align-items:stretch; margin:10px 0; } .mapview { position:relative; flex:1; aspect-ratio:3/2; max-width:430px; border:2px solid var(--line); border-radius:10px; overflow:hidden; background:#173a5e; }
+  .mapview svg { position:absolute; inset:0; width:100%; height:100%; } .mapview .zone { position:absolute; left:0; right:0; height:16.667%; display:flex; align-items:center; justify-content:center; border-top:1px dashed #9fd0ff88; }
+  .mapview .zone small { position:absolute; left:4px; top:2px; font-size:10px; color:#d6ecff; text-shadow:0 0 3px #000; } .mapview .zone.over { background:#ffe9a833; }
+  .mapview .eq { position:absolute; left:0; right:0; top:50%; border-top:2px solid #ffd84a; pointer-events:none; }
+  .mcards { display:flex; flex-direction:column; gap:8px; justify-content:center; } .mcard { width:42px; height:42px; display:grid; place-items:center; font-size:20px; font-weight:bold; border-radius:8px; border:2px solid #7a5b1c; background:#ffe9a8; color:#3b2a08; touch-action:none; user-select:none; cursor:grab; }
+  .zone .mcard { width:34px; height:34px; font-size:16px; }
+  .mcard.sel { outline:3px solid #7fc4ff; } .mcard.ghost { position:fixed; z-index:99999; pointer-events:none; opacity:.9; }
   .wires { display:grid; grid-template-columns:36px repeat(4, 1fr) 36px; gap:6px; align-items:center; justify-items:center; font-size:26px; }
   .wire { width:100%; aspect-ratio:1; font-size:40px; line-height:1; border-radius:10px; border:2px solid var(--line); background:#0d0b14; color:#6a6280; }
   .wire { -webkit-text-stroke:3px currentColor; } .wire.on { color:#ffd84a; border-color:#8a7a2a; }
@@ -704,15 +716,24 @@ function stationNear() { // 내 칸이나 바로 옆 칸의 퍼즐 장소 번호
 // 조사 버튼 하나로 주변과 상호작용: 내 칸이나 바로 옆(상하좌우)의 퍼즐 칸·떨어진 물건·내 단서(✨)·보충실 문(갇힌 친구가 있을 때)
 // 할 수 있는 일이 두 가지 이상이면 버튼을 누를 때 고르는 창이 뜬다
 const NEAR = [[0, 0], ...D4];
+const STASH = { desk: [58, 48], locker: [64, 48] }; // 3층 만화실: 날씨 조종기를 풀면 열리는 책상·사물함(칸 좌표). 둘 중 어느 쪽을 조사해도 손전등
+async function takeFlash(what) {
+  let won = false; await net.changeProgress(p => { won = false; if (p.flashTaken) return; p.flashTaken = true; won = true; return p; });
+  if (!won) return toast("이미 손전등을 가져갔다", 2000);
+  mine().length < BAG_MAX ? net.setItem("flash", { by: me.uid }) : dropAt("flash", me.f, me.x, me.y);
+  toast(`🔦 열린 ${what === "desk" ? "책상 서랍" : "사물함"} 안에서 손전등을 찾았다! 1층 조소 2실은 불이 꺼져 있으니 꼭 들고 가세요`, 4500);
+}
 function actions() {
   if (!PZ || !me || me.jail) return [];
   const out = [], n = stationNear();
-  if (n && floorPz()[n - 1] && !floorPz()[n - 1].off) out.push({ label: `🔍 ${floorPz()[n - 1].title}`, run: () => { openPz = floorPz()[n - 1]; pairPick = { sel: null, made: [] }; leverPick = []; seqPick = []; renderPuzzle(openPz); $("pz").classList.add("on"); } });
+  if (n && floorPz()[n - 1] && !floorPz()[n - 1].off) out.push({ label: `🔍 ${floorPz()[n - 1].title}`, run: () => { openPz = floorPz()[n - 1]; pairPick = { sel: null, made: [] }; leverPick = []; seqPick = []; mapPick = { sel: null, placed: {} }; renderPuzzle(openPz); $("pz").classList.add("on"); } });
   for (const [id, v] of Object.entries(items)) if (v && !v.by && v.f === me.f && NEAR.some(([dx, dy]) => v.x === me.x + dx && v.y === me.y + dy))
     out.push({ label: `✋ ${ITEM[id]} 줍기`, run: () => { if (mine().length >= BAG_MAX) return toast("🎒 가방이 가득 찼어요(4칸). 하나를 내려놓고 주우세요", 2500);
       net.grabItem(id); toast(`${ITEM[id]}을(를) 주웠다!`, 2500); } });
   const F = NEAR.map(([dx, dy]) => [me.x + dx, me.y + dy]).find(([x, y]) => MAP[y]?.[x] === "F" && (AREAS[me.f] ?? []).some(a => x >= a.x0 && x <= a.x1 && y >= a.y0 && y <= a.y1));
   if (F) out.push({ label: "🖼 그림 감상", run: () => openPainting(PAINTINGS[(F[0] >> 1) % PAINTINGS.length]) });
+  if (me.f === 3 && solved("f3b") && !progress.flashTaken) { const hit = Object.entries(STASH).find(([, [sx, sy]]) => NEAR.some(([dx, dy]) => me.x + dx === sx && me.y + dy === sy));
+    if (hit) out.push({ label: hit[0] === "desk" ? "🗄 열린 책상 조사" : "🗄 열린 사물함 조사", run: () => takeFlash(hit[0]) }); }
   const B = NEAR.map(([dx, dy]) => [me.x + dx, me.y + dy]).find(([x, y]) => MAP[y]?.[x] === "B");
   if (B) out.push({ label: "🧑‍🏫 칠판 보기", run: () => openBoard() });
   const near = mySparkles().filter(c => MAP[c.y][c.x] !== "B" && NEAR.some(([dx, dy]) => c.x === me.x + dx && c.y === me.y + dy)); // 칠판 단서는 칠판 보기에서
@@ -776,17 +797,66 @@ function openMini(c) { // 미니게임을 풀면 그 책상의 단서를 얻음
 $("bagBtn").onclick = () => {
   if (intro?.active) return introBag?.(); bagView = "clues"; $("bag").classList.add("on"); renderBag(); };
 function closeModal() { openPz = null; $("pz").classList.remove("on"); $("bag").classList.remove("on"); }
-let pairPick = { sel: null, made: [] }, feedback = null, leverPick = [], seqPick = [];
+let pairPick = { sel: null, made: [] }, feedback = null, leverPick = [], seqPick = [], mapPick = { sel: null, placed: {} };
 const stableShuffle = (arr, key) => arr.map((v, i) => [v, i, [...key + i].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0]).sort((a, b) => a[2] - b[2]);
+
+// ── 라운지 온도계: 눈금 없는 두 온도계. 눈금 스티커(단서)를 찾은 뒤 '예'를 눌러 붙이면 눈금이 보임(팀 공용) ──
+const THERM = { A: { clue: "f2a-0", t: -18, name: "대기가 없는 지구" }, B: { clue: "f2a-1", t: 15, name: "대기가 있는 지구" } };
+let thermNo = {};
+function thermPanel(pz) {
+  const att = progress.therm ?? {};
+  return el("div", { className: "therms" }, ...Object.entries(THERM).map(([k, v]) => {
+    const on = !!att[k], found = !!got[v.clue];
+    const tube = el("div", { className: "tube" }, el("div", { className: "hg", style: `height:${(v.t + 30) / 60 * 100}%` }),
+      ...(on ? [-30, -20, -10, 0, 10, 20, 30].map(t => el("span", { className: "tick", style: `bottom:${(t + 30) / 60 * 100}%`, textContent: String(t) })) : []));
+    const note = on ? el("div", {}, `${v.name}`, el("br"), el("b", { textContent: `${v.t} ℃` }))
+      : found && !thermNo[k] ? el("div", {}, `온도계 ${k}의 단서를 찾았다. 온도계에 붙여볼까?`, el("br"),
+        el("button", { textContent: "예", onclick: async () => { progress = { ...progress, therm: { ...att, [k]: true } }; renderPuzzle(pz); await net.changeProgress(p => { p.therm = { ...(p.therm ?? {}), [k]: true }; return p; }); } }),
+        el("button", { textContent: "아니오", onclick: () => { thermNo[k] = true; renderPuzzle(pz); } }))
+      : el("div", { className: "sub", textContent: found ? `온도계 ${k} — 눈금 스티커를 아직 안 붙였다` : "눈금이 없는 온도계…" });
+    return el("div", { className: "therm" }, el("b", { textContent: `온도계 ${k}` }), tube, note);
+  }));
+}
+// ── 교감 책상의 지구본: 세계 지도 위 위도 띠에 기호 카드를 끌어다 놓기(탭해서 고른 뒤 띠를 눌러도 됨) ──
+const ZONES = [["N90", "북위 60°~90°"], ["N60", "북위 30°~60°"], ["N30", "북위 0°~30°"], ["S30", "남위 0°~30°"], ["S60", "남위 30°~60°"], ["S90", "남위 60°~90°"]];
+const LAND = [[-168, 66, -130, 70, -95, 72, -65, 60, -55, 47, -76, 35, -81, 25, -97, 22, -88, 15, -78, 8, -105, 20, -118, 32, -125, 48, -140, 60], [-78, 8, -60, 10, -35, -6, -40, -22, -58, -38, -68, -55, -75, -45, -72, -20, -81, -5],
+  [-10, 36, -9, 43, 5, 50, 10, 58, 30, 70, 80, 76, 140, 72, 170, 68, 160, 55, 140, 50, 130, 35, 122, 30, 120, 22, 108, 10, 100, 2, 95, 16, 80, 8, 72, 20, 58, 24, 48, 30, 35, 35, 28, 38, 10, 37],
+  [-17, 21, -10, 35, 10, 37, 32, 31, 43, 12, 51, 11, 40, -12, 35, -25, 20, -35, 12, -18, 9, 4, -8, 5], [114, -22, 130, -12, 142, -11, 153, -27, 146, -39, 135, -35, 115, -34], [-55, 60, -20, 70, -30, 83, -60, 80, -70, 76], [-180, -70, 180, -70, 180, -90, -180, -90]];
+const landSvg = () => `<svg viewBox="0 0 360 240" preserveAspectRatio="none">${LAND.map(a => `<polygon fill="#4f9a56" stroke="#2f6a39" points="${a.map((v, i) => i % 2 ? (90 - v) / 180 * 240 : (v + 180)).reduce((o, v, i) => o + v + (i % 2 ? " " : ","), "")}"/>`).join("")}</svg>`;
+function mapPlace(pz, card, zone) { const pl = mapPick.placed; for (const z in pl) if (pl[z] === card) delete pl[z]; if (zone) pl[zone] = card; mapPick.sel = null; renderPuzzle(pz); }
+function mapDrag(e, pz, card) {
+  e.preventDefault(); const ghost = el("div", { className: "mcard ghost", textContent: card }); document.body.append(ghost);
+  const sx = e.clientX, sy = e.clientY; let moved = false;
+  const mv = ev => { if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 6) moved = true; ghost.style.left = ev.clientX - 21 + "px"; ghost.style.top = ev.clientY - 21 + "px";
+    document.querySelectorAll(".zone.over").forEach(z => z.classList.remove("over")); document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-zone]")?.classList.add("over"); };
+  const up = ev => { document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); ghost.remove();
+    if (!moved) { mapPick.sel = mapPick.sel === card ? null : card; return renderPuzzle(pz); }
+    mapPlace(pz, card, document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-zone]")?.dataset.zone); }; // 띠 밖에 놓으면 카드를 도로 거둠
+  mv(e); document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up);
+}
+function mapUI(pz) {
+  const pl = mapPick.placed, used = new Set(Object.values(pl));
+  const view = el("div", { className: "mapview" }); view.innerHTML = landSvg();
+  ZONES.forEach(([z, name], i) => { const card = pl[z];
+    const zd = el("div", { className: "zone", style: `top:${i * 16.667}%`, onclick: () => { if (mapPick.sel) mapPlace(pz, mapPick.sel, z); else if (card) { mapPick.sel = card; delete pl[z]; renderPuzzle(pz); } } },
+      el("small", { textContent: name }), ...(card ? [el("div", { className: "mcard", textContent: card, onpointerdown: e => { e.stopPropagation(); mapDrag(e, pz, card); } })] : [])); zd.dataset.zone = z; view.append(zd); });
+  view.append(el("div", { className: "eq" }));
+  const cards = el("div", { className: "mcards" }, ...pz.cards.filter(c => !used.has(c)).map(c => el("div", { className: "mcard" + (mapPick.sel === c ? " sel" : ""), textContent: c, onpointerdown: e => mapDrag(e, pz, c) })));
+  const full = Object.keys(pl).length === pz.cards.length;
+  return [el("div", { className: "mapbox" }, view, cards), el("p", { className: "sub", textContent: "기호 카드를 끌어다 지도의 띠에 놓으세요. (카드를 누른 뒤 띠를 눌러도 돼요) 노란 선은 적도예요." }),
+    el("button", { className: "go", textContent: "✅ 이대로 확인", disabled: !full, onclick: () => { const made = Object.entries(pl); mapPick = { sel: null, placed: {} }; submit(pz, made); } })];
+}
 
 function renderPuzzle(pz) {
   const tries = progress.tries?.[pz.id] ?? 0, done = solved(pz.id), box = $("pz");
   const kids = [el("button", { className: "close", textContent: "닫기 ✕", onclick: closeModal }),
     el("h2", { textContent: `🔍 ${pz.title}` }), el("p", { className: "sub", textContent: FLOOR_NAMES[me.f] + (pz.page && PZ.level !== "hard" ? ` · 📖 막히면 학습지 ${pz.page}쪽을 펴 보세요(오픈북)` : "") }),
     el("p", { className: "ask", textContent: pz.ask })];
+  if (pz.id === "f2a") kids.push(thermPanel(pz));
   if (done) kids.push(el("p", { className: "fb ok", textContent: "✅ 해결!" }));
   else if (pz.needs && !solved(pz.needs)) kids.push(el("p", { className: "fb no", textContent: "🔒 먼저 이 층의 다른 퍼즐을 풀어야 열려요." }));
   else if (pz.final && piecesHave() < PZ.pieceFrom.length) kids.push(el("p", { className: "fb no", textContent: `🧩 조각이 모자라요 (${piecesHave()}/${PZ.pieceFrom.length}). 조각을 모두 모아야 자물쇠가 돌아가요.` }));
+  else if (pz.type === "map") kids.push(...mapUI(pz));
   else if (pz.type === "code" && /^\d+$/.test(pz.answer)) { // 아오오니식 번호 자물쇠: 자리마다 ▲▼로 돌리거나 숫자를 직접 누름
     const wheels = [...pz.answer].map((_, i) => el("input", { className: "dial", inputMode: "numeric", value: "0", ariaLabel: `${i + 1}번째 자리`,
       oninput: e => { e.target.value = e.target.value.replace(/\D/g, "").slice(-1); } }));
@@ -834,6 +904,7 @@ function renderPuzzle(pz) {
 
 const piecesHave = () => PZ.pieceFrom.filter(id => solved(id)).length;
 const cluesGot = pz => [pz.clues.filter((_, j) => got[`${pz.id}-${j}`]).length, pz.clues.length]; // 팀 전체(누가 주웠든)
+const PENALTY = { f2b: "거기 있구나!", f3c: "감히 평가실에 들어가!" }; // 단서 없이 찍을 수 있는 퍼즐: 틀리면 경고 뒤 보충쌤이 추격
 const WRONG_LOCK_MS = 5000; // 틀리면 이 퍼즐은 팀 전체가 5초 동안 못 돌림(찍기 방지)
 async function submit(pz, input) {
   if (solved(pz.id) || !playing()) return;
@@ -841,7 +912,8 @@ async function submit(pz, input) {
   const wait = (progress.lock?.[pz.id] ?? 0) - net.serverNow();
   if (wait > 0) { feedback = { id: pz.id, text: `⏳ 자물쇠가 뻑뻑하다… ${Math.ceil(wait / 1000)}초 뒤에 다시 돌려 보자` }; return renderPuzzle(pz); }
   const ok = check(pz, input);
-  feedback = ok ? null : { id: pz.id, text: "❌ 틀렸어요. 생각이 하나 떠오른 것 같아…" };
+  feedback = ok ? null : { id: pz.id, text: PENALTY[pz.id] ?? "❌ 틀렸어요. 생각이 하나 떠오른 것 같아…" };
+  if (!ok && PENALTY[pz.id]) toast(PENALTY[pz.id], 3000);
   await net.changeProgress(p => {
     p.solved ??= {}; p.tries ??= {};
     if (p.solved[pz.id]) return; // 그사이 팀원이 이미 풀었음
@@ -850,14 +922,15 @@ async function submit(pz, input) {
       const gm = net.gameMs(meta); // 어려움: 쉬는 중에 퍼즐을 풀면 소리를 듣고 보충쌤이 깜짝 등장(이미 쫓는 중이면 그대로)
       if (PZ?.level === "hard" && !pz.final && MONSTER_FLOORS.includes(me.f) && phaseAt(gm, meta.seed ?? 1, "hard", p.noise).phase === "rest") p.noise = gm;
       if (pz.final) { p.escaped = true; p.escapedAt = net.serverNow(); p.escapedMs = Math.max(0, net.gameMs(meta)); } // 순위 = 탈출까지 걸린 게임 시간
-    } else { p.tries[pz.id] = (p.tries[pz.id] || 0) + 1; p.wrong = (p.wrong || 0) + 1; (p.lock ??= {})[pz.id] = net.serverNow() + WRONG_LOCK_MS; }
+    } else { p.tries[pz.id] = (p.tries[pz.id] || 0) + 1; p.wrong = (p.wrong || 0) + 1; (p.lock ??= {})[pz.id] = net.serverNow() + WRONG_LOCK_MS;
+      if (PENALTY[pz.id] && PZ?.level !== "test" && MONSTER_FLOORS.includes(me.f)) { const gm = net.gameMs(meta); if (phaseAt(gm, meta.seed ?? 1, PZ.level, p.noise).phase === "rest") p.noise = gm + 1000; } } // 찍기 벌: 경고 1초 뒤 경고음 2초 → 3초 뒤부터 추격
     return p;
   });
   if (!ok) return;
   const got1 = pz.gives?.flash ? "flash" : "abc".includes(pz.gives?.key ?? "x") ? pz.gives.key : null;
   if (got1) mine().length < BAG_MAX ? net.setItem(got1, { by: me.uid }) : dropAt(got1, me.f, me.x, me.y); // 가방이 차면 발밑에
   toast(pz.gives?.up ? "🔓 위층 계단이 열렸다! 계단 앞 초록 칸에 모이자" : pz.gives?.flash ? "🔦 손전등을 얻었다! 1층 조소 2실은 작품 보호 때문에 불이 꺼져 있어요. 꼭 들고 가세요"
-    : pz.gives?.key ? `🔑 ${pz.gives.name}${pz.gives.key === "r" ? "이 열렸다!" : "를 얻었다! 🎒에 있어요"}` : "✅ 정답!", 4000);
+    : pz.gives?.stash ? "🗄 만화실 책상과 사물함이 열렸다! 열린 책상·사물함을 조사해 보자" : pz.gives?.key ? `🔑 ${pz.gives.name}${pz.gives.key === "r" ? "이 열렸다!" : "를 얻었다! 🎒에 있어요"}` : "✅ 정답!", 4000);
 }
 
 // ── 단서 가방: 맨 위 막대(지도·닫기, 스크롤해도 고정) → 물건 → 퍼즐별로 묶은 내 단서(푼 퍼즐은 ✅로 접어 둠) → 조각·출석부·선생님 힌트 ──
@@ -1303,7 +1376,7 @@ function draw() {
   for (const c of mySparkles()) {
     if (!see(c.x, c.y)) continue;
     const k = 0.5 + 0.5 * Math.sin(tw + c.x * 1.7 + c.y);
-    clueMark(ctx, MAP[c.y][c.x], (c.x - cx) * T + T / 2, (c.y - cy) * T + T / 2, k, c.x * 7 + c.y * 13, c.x, c.y);
+    clueMark(ctx, MAP[c.y][c.x], (c.x - cx) * T + T / 2, (c.y - cy) * T + T / 2, k, c.x * 7 + c.y * 13, c.x, c.y, c);
   }
   for (let y = Math.floor(cy); y < Math.min(H, cy + VIEW_H + 1); y++) for (let x = Math.floor(cx); x < Math.min(W, cx + VIEW_W + 1); x++) { // 퍼즐 오브젝트
     const c = MAP[y][x], pz = /\d/.test(c) ? floorPz()[+c - 1] : null, im = pz && !pz.off && see(x, y) ? pzArt(pz.id) : null;
@@ -1314,6 +1387,9 @@ function draw() {
     ctx.globalAlpha = done ? 0.65 : 1; ctx.drawImage(im, px, py, T, T); ctx.globalAlpha = 1;
     if (done) { const ck = tex("ic_check"), s = Math.round(T * 0.42); if (ck) ctx.drawImage(ck, px + T - s, py, s, s); }
   }
+  if (me.f === 3 && solved("f3b")) for (const [name, [sx, sy]] of Object.entries(STASH)) { // 열린 책상·사물함
+    const im = tex("c_" + name); if (!im || !see(sx, sy)) continue; const px = Math.round((sx - cx) * T), py = Math.round((sy - cy) * T);
+    ctx.drawImage(im, px, py, T, T); if (!progress.flashTaken) pixStar(ctx, px + T * 0.78, py + T * 0.2, 2 + (Math.sin(performance.now() / 260) > 0 ? 1 : 0), T / 32); }
   const monSeen = monR && see(Math.round(monR.x), Math.round(monR.y));
   if (monR && !mon.tid) { // 순찰 중: 괴물이 알아챌 수 있는 칸(걸어서 8칸, 벽에 막히면 제외)을 반투명 빨강으로. 보충쌤이 안 보여도 내 쪽으로 넘어온 범위는 보임
     ctx.fillStyle = `rgba(255, 45, 45, ${0.2 + 0.08 * Math.sin(performance.now() / 250)})`;
@@ -1372,7 +1448,7 @@ function draw() {
   }
 }
 // 지도 위 단서: 가구 위에 놓인 쪽지(칠판이면 노란 분필 낙서, 벽 온도계면 별빛만) + 모서리의 작은 별빛. 밤에도 찾을 수 있게 은은한 빛이 숨 쉬듯 번짐
-function clueMark(ctx, ch, x, y, k, h, tx, ty) { // 도트 단서: 책상 위 쪽지류 그림(PixelLab) + 네모 점으로 반짝이는 별빛. 번짐·그라데이션 없이 칸 단위로
+function clueMark(ctx, ch, x, y, k, h, tx, ty, cc) { // 도트 단서: 책상 위 쪽지류 그림(PixelLab) + 네모 점으로 반짝이는 별빛. 번짐·그라데이션 없이 칸 단위로
   const u = T / 32, q = n => Math.round(n * u), pulse = k > 0.66 ? 2 : k > 0.33 ? 1 : 0;
   ctx.imageSmoothingEnabled = false;
   if (ch === "Y") return pixStar(ctx, x, y, 3 + pulse * 2, u); // 벽 온도계: 별빛만
@@ -1397,12 +1473,12 @@ function clueMark(ctx, ch, x, y, k, h, tx, ty) { // 도트 단서: 책상 위 �
     });
   } else { // 책상 위: 단서 종류(16가지)를 칸마다 다르게
     const MEMO = [0, 1, 2, 9, 13], hh = Math.abs(h); // 이젤 위에는 쪽지·메모만, 구겨진 종이(7)는 책상·바닥에만
-    const img = tex("clue_" + (ch === "E" ? MEMO[hh % MEMO.length] : hh % 16));
+    const cid = cc?.t?.startsWith("💬") ? "talk" : cc?.t?.startsWith("🔖") ? "sym" : cc?.key?.replace(/-\d+$/, ""), own = tex("c_" + cid), img = own?.complete && own.naturalWidth ? own : tex("clue_" + (ch === "E" ? MEMO[hh % MEMO.length] : hh % 16)); // 퍼즐 내용에 맞는 단서 그림
     if (img && ch === "E") { const s = Math.round(T * 0.46); ctx.drawImage(img, Math.round(x - s / 2), Math.round(y - T * 0.36), s, s); } // 이젤 캔버스에 붙은 쪽지
     else if (img) { const s = T, hh7 = Math.abs(h) % 16 === 7; const sw = hh7 ? 6 : 16; ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fillRect(x - q(sw / 2), y + q(hh7 ? 4 : 8), q(sw), q(hh7 ? 1 : 2)); ctx.drawImage(img, Math.round(x - s / 2), Math.round(y + T / 2 - s - q(2)), s, s); } // 구겨진 종이는 작게
     else { ctx.fillStyle = "#e9dfc2"; ctx.fillRect(x - q(5), y - q(7), q(10), q(14)); ctx.fillStyle = "#4a4236"; for (let i = 0; i < 3; i++) ctx.fillRect(x - q(3), y - q(4) + q(i * 3), q(6), q(1)); }
   }
-  pixStar(ctx, x + q(8), y - q(9), 2 + pulse * 2, u);
+  pixStar(ctx, x + q(8), y - q(9), 2 + pulse * 2, u); pixStar(ctx, x - q(9), y - q(3), 1 + pulse, u); // 별빛 두 개
 }
 function pixStar(ctx, x, y, r, u) { // 네 갈래 도트 별: 가운데 1점 + 십자(반지름 r점). 크기가 박자에 맞춰 커졌다 작아짐
   ctx.fillStyle = "#fff"; const p = Math.max(1, Math.round(u)), c = (dx, dy) => ctx.fillRect(Math.round(x + dx * p), Math.round(y + dy * p), p, p);
