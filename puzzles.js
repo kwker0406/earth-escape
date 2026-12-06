@@ -175,7 +175,7 @@ export function buildPuzzles(seed, code, no, level = "hard") {
 const LINKS = {
   f1b: { gives: { up: 1 } },
   f1a: { gives: { key: "a", name: "보건실 열쇠" }, at: { 3: 2 } },              // 2층 보건실(온실 기체 짝짓기)          // 장부 ④는 2층
-  f2a: { gives: { up: 1 }, spot: { 0: "Y", 1: "Y" } },                          // 온도계 A·B는 라운지 위쪽 벽(Y)에 걸려 있음
+  f2a: { gives: { up: 1 } },
   f2b: { gives: { key: "b", name: "평가실 열쇠" }, at: { 2: 3 } },              // 세 번째 기호 카드는 3층
   f4a: { gives: { key: "c", name: "3교무실 열쇠" }, at: { 0: 1, 1: 3, 2: 1, 3: 3, 4: 3 } }, // 2층 2교무실 → 3층 3교무실. 순서 수첩·잡담은 1·3층에
   f3a: {},

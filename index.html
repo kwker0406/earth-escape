@@ -1290,6 +1290,7 @@ function seer() { // (x, y)가 지금 보이는지
 }
 const bg = { key: "", cv: document.createElement("canvas") };
 const vig = { key: "", cv: document.createElement("canvas") }; // 밤 어둠 그림(화면 크기가 바뀔 때만 다시 그림)
+const WALL_PZ = new Set(["f2a"]); // 온도계 두 개: 칸은 벽 바로 아래 바닥, 그림은 위쪽 벽에
 const pzArt = id => { const im = tex("pz_" + id); return im?.complete && im.naturalWidth ? im : null; }; // 퍼즐 오브젝트 그림(art/tex/pz_<퍼즐 id>.png). 아직 안 왔으면 null
 const NIGHT = "#6672b0"; // 밤 색조(지도에 곱함): 붉은 기를 가장 많이, 푸른 기를 가장 적게 줄임
 onArt(() => { bg.key = ""; drawKey = ""; }); // 갤러리 그림을 불러오면 액자를 다시 그림
@@ -1381,7 +1382,7 @@ function draw() {
   for (let y = Math.floor(cy); y < Math.min(H, cy + VIEW_H + 1); y++) for (let x = Math.floor(cx); x < Math.min(W, cx + VIEW_W + 1); x++) { // 퍼즐 오브젝트
     const c = MAP[y][x], pz = /\d/.test(c) ? floorPz()[+c - 1] : null, im = pz && !pz.off && see(x, y) ? pzArt(pz.id) : null;
     if (!im) continue;
-    const px = Math.round((x - cx) * T), py = Math.round((y - cy) * T), done = solved(pz.id);
+    const px = Math.round((x - cx) * T), py = Math.round((y - cy) * T) - (WALL_PZ.has(pz.id) ? T : 0), done = solved(pz.id); // 벽에 거는 퍼즐 오브젝트는 한 칸 위(벽 앞면)에 그림
     if (!done) { const k = 0.5 + 0.5 * Math.sin(performance.now() / 380 + x), gx = px + T / 2, gy = py + T / 2, gr = ctx.createRadialGradient(gx, gy, T * 0.1, gx, gy, T * 0.95);
       gr.addColorStop(0, `rgba(255,226,120,${0.55 + 0.3 * k})`); gr.addColorStop(1, "rgba(255,200,80,0)"); ctx.fillStyle = gr; ctx.fillRect(px - T / 2, py - T / 2, T * 2, T * 2); }
     ctx.globalAlpha = done ? 0.65 : 1; ctx.drawImage(im, px, py, T, T); ctx.globalAlpha = 1;
@@ -1421,11 +1422,11 @@ function draw() {
   if (!inLocker(me)) drawChar(me, me.avatar, me.nick, cx, cy, true);
   { // 밤: 내게서 멀수록 어두움. 미리 그려 둔 그림을 내 자리에 맞춰 얹음(매 장면 새로 계산하면 느린 폰에서 끊김)
     const w = T * VIEW_W, h = T * VIEW_H;
-    if (vig.key !== `${w},${h}`) { vig.key = `${w},${h}`; vig.cv.width = w; vig.cv.height = h; const g = vig.cv.getContext("2d"), gr = g.createRadialGradient(w / 2, h / 2, T * 2.5, w / 2, h / 2, T * 9);
-      gr.addColorStop(0, "rgba(4,6,20,0)"); gr.addColorStop(1, "rgba(4,6,20,0.55)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+    if (vig.key !== `${w},${h}`) { vig.key = `${w},${h}`; vig.cv.width = w; vig.cv.height = h; const g = vig.cv.getContext("2d"), gr = g.createRadialGradient(w / 2, h / 2, T * 3, w / 2, h / 2, T * 4.6); // 반경 3칸 원 안은 밝게, 그 바깥은 4.6칸까지 부드럽게 어두워짐
+      gr.addColorStop(0, "rgba(4,6,20,0)"); gr.addColorStop(1, "rgba(4,6,20,0.62)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
     const dx = Math.round((me.rx - cx) * T + T / 2 - w / 2), dy = Math.round((me.ry - cy) * T + T / 2 - h / 2);
     ctx.drawImage(vig.cv, dx, dy);
-    if (dx || dy) { ctx.fillStyle = "rgba(4,6,20,0.55)";                                  // 지도 끝에서는 내가 가운데가 아님 → 그림이 못 덮는 띠를 같은 어둠으로 채움
+    if (dx || dy) { ctx.fillStyle = "rgba(4,6,20,0.62)";                                  // 지도 끝에서는 내가 가운데가 아님 → 그림이 못 덮는 띠를 같은 어둠으로 채움
       if (dx > 0) ctx.fillRect(0, 0, dx, h); if (dx < 0) ctx.fillRect(w + dx, 0, -dx, h);
       if (dy > 0) ctx.fillRect(Math.max(dx, 0), 0, w - Math.abs(dx), dy); if (dy < 0) ctx.fillRect(Math.max(dx, 0), h + dy, w - Math.abs(dx), -dy); } }
   if (darkRegions(MAP).size) { // 어둠(조소 2실): 내 바로 옆(1.5칸)과 손전등 빛(3칸)만 보임
@@ -1451,24 +1452,19 @@ function draw() {
 function clueMark(ctx, ch, x, y, k, h, tx, ty, cc) { // 도트 단서: 책상 위 쪽지류 그림(PixelLab) + 네모 점으로 반짝이는 별빛. 번짐·그라데이션 없이 칸 단위로
   const u = T / 32, q = n => Math.round(n * u), pulse = k > 0.66 ? 2 : k > 0.33 ? 1 : 0;
   ctx.imageSmoothingEnabled = false;
+  const hzB = ch === "B" && (MAP[ty][tx - 1] === "B" || MAP[ty][tx + 1] === "B") && MAP[ty - 1]?.[tx] !== "B" && MAP[ty + 1]?.[tx] !== "B"; // 가로 칠판: 글씨는 위쪽 벽 칸에
   if (ch === "Y") return pixStar(ctx, x, y, 3 + pulse * 2, u); // 벽 온도계: 별빛만
   if (ch === "B") { // 칠판: 판 위에 분필로 쓴 손글씨 줄(노란 분필). 가로 칠판은 위쪽 벽 앞면, 세로 칠판은 이 칸 안
-    const isB = (dx, dy) => MAP[ty + dy]?.[tx + dx] === "B", hz = (isB(-1, 0) || isB(1, 0)) && !isB(0, -1) && !isB(0, 1);
-    const ox = x - T / 2, oy = hz ? y - T * 1.5 : y - T / 2; // 글씨를 쓸 칸의 왼쪽 위(가로 칠판은 위쪽 벽 칸)
-    const rows = hz ? [[14, 14], [19, 10], [24, 13]] : [[8, 17], [12, 13], [16, 16]], x0 = hz ? 6 : 6; // 글줄은 칠판의 긴 쪽으로(세로 칠판은 위아래로)
-    rows.forEach(([ry, w], r) => {
+    const hz = hzB, ox = x - T / 2, oy = hz ? y - T * 1.5 : y - T / 2; // 글씨를 쓸 칸의 왼쪽 위(가로 칠판은 위쪽 벽 칸)
+    const rows = hz ? [[9, 24], [15, 19], [21, 22]] : [[8, 17], [12, 13], [16, 16]], x0 = hz ? 4 : 6; // 글줄은 칠판의 긴 쪽으로(세로 칠판은 위아래로)
+    rows.forEach(([ry, w], r) => { // 손으로 쓴 분필 줄: 1점 두께로 꼬불꼬불, 낱말 사이는 비우고 군데군데 분필이 끊김
       ctx.fillStyle = r === 1 ? "#f4e9a4" : "#eef4ee";
-      if (hz) { // 가로 칠판: 짧은 획을 이어 단어처럼
-        let c = x0 + (h + r) % 3, i = 0;
-        while (c < x0 + w) { const len = 3 + ((h >> (i + r)) & 1) * 2, dy = ((h >> (i + 2 * r)) & 3) === 0 ? 1 : 0;
-          ctx.fillRect(ox + q(c), oy + q(ry + dy), Math.max(1, q(len)), Math.max(2, q(2))); c += len + 1; i++; }
-      } else { // 세로 칠판: 위아래로 꼬불꼬불 그은 얇은 분필 줄(1점 두께, 좌우로 ±1점 흔들림, 군데군데 분필이 끊김)
-        const ph = (h + r * 3) % 7;
-        for (let c = x0; c < x0 + w; c++) {
-          if ((c * 5 + h + r * 3) % 11 === 0) continue; // 분필 끊김(드문드문)
-          const wob = Math.round(Math.sin((c + ph) * 0.95) * 1.3);
-          ctx.fillRect(ox + q(ry + wob), oy + q(c), Math.max(1, q(1)), Math.max(1, q(1)));
-        }
+      const ph = (h + r * 3) % 7;
+      for (let c = x0; c < x0 + w; c++) {
+        if ((c * 5 + h + r * 3) % 11 === 0 || (hz && (c + h + r * 2) % 6 === 5)) continue;
+        const wob = Math.round(Math.sin((c + ph) * 0.95) * 1.3);
+        if (hz) ctx.fillRect(ox + q(c), oy + q(ry + wob), Math.max(1, q(1)), Math.max(1, q(1)));
+        else ctx.fillRect(ox + q(ry + wob), oy + q(c), Math.max(1, q(1)), Math.max(1, q(1)));
       }
     });
   } else { // 책상 위: 단서 종류(16가지)를 칸마다 다르게
@@ -1478,7 +1474,7 @@ function clueMark(ctx, ch, x, y, k, h, tx, ty, cc) { // 도트 단서: 책상 �
     else if (img) { const st = seatTop(MAP, me.f, tx, ty), s = Math.round(st ? T * 0.4 : T / 2), hh7 = Math.abs(h) % 16 === 7; const sw = hh7 ? 3 : 8, bx = st ? x + q(st[0] - 16) : x, by = st ? y + q(st[1] - 16 + 3) : y + (MAP[ty + 1]?.[tx] === ch ? q(4) : -q(3)); ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fillRect(bx - q(sw / 2), by, q(sw), q(hh7 ? 1 : 2)); ctx.drawImage(img, Math.round(bx - s / 2), Math.round(by - s + s * botPad(img)), s, s); } // 책상 윗면(맨 아래 줄이면 앞 테두리 위, 아니면 칸 가운데) 위에 올려 둠(앞 테두리에 걸치지 않게). 구겨진 종이는 작게
     else { ctx.fillStyle = "#e9dfc2"; ctx.fillRect(x - q(5), y - q(7), q(10), q(14)); ctx.fillStyle = "#4a4236"; for (let i = 0; i < 3; i++) ctx.fillRect(x - q(3), y - q(4) + q(i * 3), q(6), q(1)); }
   }
-  { const st = ch === "D" && seatTop(MAP, me.f, tx, ty), dy = st ? q(st[1] - 16 + 3) : MAP[ty + 1]?.[tx] === ch ? q(4) : -q(3), sx = st ? q(st[0] - 16) : 0; pixStar(ctx, x + sx + q(5), y + dy - q(15), 2 + pulse * 2, u); pixStar(ctx, x + sx - q(5), y + dy - q(9), 1 + pulse, u); } // 별빛 두 개
+  { const st = ch === "D" && seatTop(MAP, me.f, tx, ty), dy = st ? q(st[1] - 16 + 3) : MAP[ty + 1]?.[tx] === ch ? q(4) : -q(3), sx = st ? q(st[0] - 16) : 0, yy = hzB ? y - T * 0.65 : y; pixStar(ctx, x + sx + q(5), yy + dy - q(15), 2 + pulse * 2, u); pixStar(ctx, x + sx - q(5), yy + dy - q(9), 1 + pulse, u); } // 별빛 두 개
 }
 const PADS = new Map(); // 단서 그림 아래 투명 여백 비율(그림을 바닥 그림자에 맞닿게 내리려고)
 function botPad(img) {
