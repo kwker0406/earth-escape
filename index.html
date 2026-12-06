@@ -105,6 +105,9 @@
     padding: max(20px, env(safe-area-inset-top)) 18px 24px; background:#16131ff5; }
   .modal.on { display:flex; }
   .modal h2 { margin:0; font-size:21px; } .modal .sub { margin:0; color:var(--dim); font-size:14px; }
+  .comic { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:6px; margin:4px 0 10px; }
+  .comic figure { margin:0; border:2px solid #4a3f6e; background:#0d0b14; } .comic canvas { width:100%; display:block; image-rendering:pixelated; }
+  .comic figcaption { font-size:13px; line-height:1.35; padding:4px 5px 5px; color:#e8e1f4; }
   .modal .ask { font-size:17px; font-weight:700; line-height:1.5; margin:0; }
   /* 스크롤해도 닫기 버튼이 맨 위에 남게(폰 노치 아래로) */
   .modal > .close:first-child { position:sticky; top:env(safe-area-inset-top); z-index:3; background:#16131f; box-shadow:0 4px 10px #16131f; }
@@ -404,6 +407,7 @@ import { phaseAt, spawnTile, stepToward, nextTarget, patrolStep, sightTiles, hos
   HIDE_WARN_MS, HIDE_MAX_MS, HIDE_COOLDOWN_MS, PLAYER_STEP_MS, CHASE_MS, SEEK_DIST, seekStep, doorWait, LOOK_MS, NOISE_SAY } from "./monsters.js";
 import { JAIL_QUESTIONS } from "./questions.js";
 import { CHARS, sprite, preloadChar } from "./sprites.js";
+import { comicEl } from "./comics.js";
 import { drawTile, seatTop, statue, onArt, tex, preloadTex } from "./tiles.js";
 import { startIntro, playStory, introDone, resetIntro } from "./intro.js";
 import { initAudio, setMode, toggleMute, isMuted } from "./audio.js";
@@ -851,7 +855,7 @@ function renderPuzzle(pz) {
   const tries = progress.tries?.[pz.id] ?? 0, done = solved(pz.id), box = $("pz");
   const kids = [el("button", { className: "close", textContent: "닫기 ✕", onclick: closeModal }),
     el("h2", { textContent: `🔍 ${pz.title}` }), el("p", { className: "sub", textContent: FLOOR_NAMES[me.f] + (pz.page && PZ.level !== "hard" ? ` · 📖 막히면 학습지 ${pz.page}쪽을 펴 보세요(오픈북)` : "") }),
-    el("p", { className: "ask", textContent: pz.ask })];
+    comicEl(pz.id) ?? el("span"), el("p", { className: "ask", textContent: pz.ask })];
   if (pz.id === "f2a") kids.push(thermPanel(pz));
   if (done) kids.push(el("p", { className: "fb ok", textContent: "✅ 해결!" }));
   else if (pz.needs && !solved(pz.needs)) kids.push(el("p", { className: "fb no", textContent: "🔒 먼저 이 층의 다른 퍼즐을 풀어야 열려요." }));
