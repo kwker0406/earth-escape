@@ -919,7 +919,9 @@ function renderMinimap() {
   g.textAlign = "center"; g.textBaseline = "middle"; g.font = `${Math.max(10, s * 3.2)}px sans-serif`;
   (PZ?.floors[f] ?? []).forEach((pz, i) => { // 팀이 발견했거나 푼 퍼즐만
     if (pz.off || !(solved(pz.id) || progress.found?.[pz.id])) return;
-    for (let y = 0; y < H; y++) { const x = M[y].indexOf(String(i + 1)); if (x >= 0) { g.fillText(solved(pz.id) ? "✅" : "🔍", x * s + s / 2, y * s + s / 2); break; } }
+    for (let y = 0; y < H; y++) { const x = M[y].indexOf(String(i + 1)); if (x >= 0) { const done = solved(pz.id), r = Math.max(5, s * 1.9), cxm = x * s + s / 2, cym = y * s + s / 2; // 못 푼 퍼즐 = 금색 동그라미 + 느낌표, 푼 퍼즐 = 초록 동그라미 + 체크
+      g.beginPath(); g.arc(cxm, cym, r, 0, Math.PI * 2); g.fillStyle = done ? "#3fae5a" : "#ffd23f"; g.fill(); g.lineWidth = 1.5; g.strokeStyle = "#000"; g.stroke();
+      g.fillStyle = done ? "#fff" : "#2a1a00"; g.font = `bold ${Math.round(r * 1.5)}px sans-serif`; g.fillText(done ? "✓" : "!", cxm, cym + 0.5); break; } }
   });
   for (const [name, cells] of roomCells(f)) if (!visited().has(f + name)) { // 내가 아직 안 들어가 본 방
     g.fillStyle = "rgba(0,0,0,0.35)"; for (const i of cells) g.fillRect((i % W) * s, Math.floor(i / W) * s, s, s);
@@ -935,7 +937,7 @@ function renderMinimap() {
       return el("button", { className: "tab" + (k === f ? " on" : ""), disabled: !been, textContent: been ? `${k}층${k === me.f ? " (여기)" : ""}` : `${k}층 🔒`,
         title: been ? "" : "아직 안 가 본 층", onclick: () => { mapFloor = k; renderMinimap(); } }); })),
     el("div", { className: "mmap" }, cvm),
-    el("p", { className: "sub", textContent: "🟠 나 · ⚪ 팀원 · 🔍 발견한 퍼즐 · ✅ 푼 퍼즐 · ❔ 내가 아직 안 들어가 본 방(사람마다 다름) · 연두 올라가는 계단 · 파랑 내려가는 계단 · 빨강 잠긴 문 · 흰 칸 조각상 · 검정 조소 2실(어둠, 미로는 안 보임)" }));
+    el("p", { className: "sub", textContent: "🟠 나 · ⚪ 팀원 · 🟡 발견했지만 못 푼 퍼즐(!) · 🟢 푼 퍼즐(✓) · ❔ 내가 아직 안 들어가 본 방(사람마다 다름) · 연두 올라가는 계단 · 파랑 내려가는 계단 · 빨강 잠긴 문 · 흰 칸 조각상 · 검정 조소 2실(어둠, 미로는 안 보임)" }));
 }
 // 방 칸: 문에 붙은 구역 중 복도(계단이 있는 구역)가 아닌 쪽. 갤러리는 AREAS 사각형. 보충학습실 안(j)은 뺌
 const roomMemo = new Map();
@@ -1215,6 +1217,7 @@ function seer() { // (x, y)가 지금 보이는지
 }
 const bg = { key: "", cv: document.createElement("canvas") };
 const vig = { key: "", cv: document.createElement("canvas") }; // 밤 어둠 그림(화면 크기가 바뀔 때만 다시 그림)
+const pzArt = id => { const im = tex("pz_" + id); return im?.complete && im.naturalWidth ? im : null; }; // 퍼즐 오브젝트 그림(art/tex/pz_<퍼즐 id>.png). 아직 안 왔으면 null
 const NIGHT = "#6672b0"; // 밤 색조(지도에 곱함): 붉은 기를 가장 많이, 푸른 기를 가장 적게 줄임
 onArt(() => { bg.key = ""; drawKey = ""; }); // 갤러리 그림을 불러오면 액자를 다시 그림
 function paintBg(cx, cy, see, dpr) {
@@ -1230,7 +1233,7 @@ function paintBg(cx, cy, see, dpr) {
       drawTile(ctx, MAP, me.f, x, y, px, py, T); // 도트 타일(tiles.js)
       if (/\d/.test(c) && floorPz()[+c - 1] && !floorPz()[+c - 1].off) seenPz.push(floorPz()[+c - 1].id);
       const icon = (LOCKS.includes(c) ? (isTest() || progress.keys?.[c] ? "" : "🔒")
-        : /\d/.test(c) && floorPz()[+c - 1] && !floorPz()[+c - 1].off ? (solved(floorPz()[+c - 1].id) ? "✅" : "🔍") : ""); // 난이도에서 뺀 퍼즐 칸은 표시 없음
+        : /\d/.test(c) && floorPz()[+c - 1] && !floorPz()[+c - 1].off && !pzArt(floorPz()[+c - 1].id) ? (solved(floorPz()[+c - 1].id) ? "✅" : "🔍") : ""); // 난이도에서 뺀 퍼즐 칸은 표시 없음. 오브젝트 그림이 있으면 그걸 씀
       if (icon) icons.push([icon, px + T / 2, py + T / 2]);
       if ("FU".includes(c) && (AREAS[me.f] ?? []).some(a => x >= a.x0 && x <= a.x1 && y >= a.y0 && y <= a.y1)) spots.push([px + T / 2, py + T / 2]);
     }
@@ -1301,6 +1304,15 @@ function draw() {
     if (!see(c.x, c.y)) continue;
     const k = 0.5 + 0.5 * Math.sin(tw + c.x * 1.7 + c.y);
     clueMark(ctx, MAP[c.y][c.x], (c.x - cx) * T + T / 2, (c.y - cy) * T + T / 2, k, c.x * 7 + c.y * 13, c.x, c.y);
+  }
+  for (let y = Math.floor(cy); y < Math.min(H, cy + VIEW_H + 1); y++) for (let x = Math.floor(cx); x < Math.min(W, cx + VIEW_W + 1); x++) { // 퍼즐 오브젝트
+    const c = MAP[y][x], pz = /\d/.test(c) ? floorPz()[+c - 1] : null, im = pz && !pz.off && see(x, y) ? pzArt(pz.id) : null;
+    if (!im) continue;
+    const px = Math.round((x - cx) * T), py = Math.round((y - cy) * T), done = solved(pz.id);
+    if (!done) { const k = 0.5 + 0.5 * Math.sin(performance.now() / 380 + x), gx = px + T / 2, gy = py + T / 2, gr = ctx.createRadialGradient(gx, gy, T * 0.1, gx, gy, T * 0.95);
+      gr.addColorStop(0, `rgba(255,226,120,${0.55 + 0.3 * k})`); gr.addColorStop(1, "rgba(255,200,80,0)"); ctx.fillStyle = gr; ctx.fillRect(px - T / 2, py - T / 2, T * 2, T * 2); }
+    ctx.globalAlpha = done ? 0.65 : 1; ctx.drawImage(im, px, py, T, T); ctx.globalAlpha = 1;
+    if (done) { const ck = tex("ic_check"), s = Math.round(T * 0.42); if (ck) ctx.drawImage(ck, px + T - s, py, s, s); }
   }
   const monSeen = monR && see(Math.round(monR.x), Math.round(monR.y));
   if (monR && !mon.tid) { // 순찰 중: 괴물이 알아챌 수 있는 칸(걸어서 8칸, 벽에 막히면 제외)을 반투명 빨강으로. 보충쌤이 안 보여도 내 쪽으로 넘어온 범위는 보임
