@@ -81,11 +81,10 @@ def furnish(put, n, horiz, style):
         for u in range(3, n - 2, 4): put(u, 4, 'U')
         for u in range(5, n - 3, 4): put(u, 7, 'U')              # 둘째 줄(엇갈리게)
         return
-    if style == 'artpile':                                   # 작품 보관실: 캔버스·액자 더미(A)를 아무렇게나. 복도 쪽 3줄은 비워 길을 남김
-        r = random.Random(n * 7 + 3)
+    if style == 'artpile':                                   # 작품 보관실: 안쪽 벽 보관대 한 줄 + 양옆 벽 쪽 보관대 + 가운데 작업대. 복도 쪽 3줄은 비워 길을 남김
         for u in range(1, n - 1):
             for v in range(0, D - 3):
-                if r.random() < (0.55 if v < 2 else 0.25): put(u, v, 'A')
+                if v == 0 or (v in (2, 4) and u in (1, n - 2)) or (v == 3 and u in (n // 2 - 1, n // 2)): put(u, v, 'A')
         return
     if style == 'storage':                                   # 선반 줄(사이사이 통로), 맨 끝에 숨는 사물함
         for v in (1, 2, 5, 6):
@@ -318,7 +317,7 @@ SPEC = {
                 ("방송실", Tp(32, 38), '.', 'broadcast'),
                 ("아르떼라운지", Tp(46, 70), '.', 'lounge'), ("보충학습실", Tp(72, 77), 'G'), *WC(),
                 ("2-2반", A("아래1"), '.'), ("2-3반", A("아래2"), '.'), ("2-4반", A("아래3"), '.'),
-                ("2-5반", Bt(40, 51), '.'), ("3-4반", Bt(53, 64), '.'), ("3-5반", Bt(66, 77), '.'), ("통합지원반", Bt(79, 83), '.', 'support'),
+                ("2-5반", Bt(40, 51), '.'), ("3-4반", Bt(53, 64), '.'), ("3-5반", Bt(66, 77), '.'), ("통합지원반", Bt(79, 83), '.', 'support', {"dl": [1]}),
                 ("서양화 1실", (RX[0], 42, RX[1], 59, 'right'), '.', 'easel'), ("서양화 2실", (RX[0], 23, RX[1], 40, 'right'), '.', 'easel'),
                 ("미술과 강사실", (RX[0], 61, RX[1], 66, 'right'), '.', 'office_np')],
       "skip": "ALL",

@@ -278,3 +278,10 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - teacher.html: 새 반 만들기 칸이 카드 밖으로 넘치던 것 수정(form 열 minmax(0,1fr), 입력 width 100%).
 - 단서 그림 크기를 가로세로 절반(넓이 1/4)으로 줄임(책상 T/2, 이젤 0.3T), 별빛도 그림 가까이.
 - 걷기 그림(chars/*_walk_*.png)을 서 있는 그림과 같은 키·발 위치로 맞춤(dev/pixellab/walknorm.py). 단서 그림은 책상 윗면 위(맨 아래 줄은 앞 테두리 위)에 놓음.
+
+## 2026-12-06 손질
+- 통합지원반 문 1개(80,59)만 남김(maps.js·gen_maps.py).
+- 작품 보관실: 타일 A를 PixelLab 그림(pile_*) 대신 코드로 그린 6종(캔버스·도화지 더미·말아 둔 종이·화판 가방·꽂이·뒤집은 캔버스)으로 교체. 배치는 안쪽 벽 한 줄+양옆+가운데(gen_maps 'artpile'). `art/tex/pile_*.png` 삭제.
+- 바닥 그림자: `art()`의 `r()`가 y≥26·h≤4·w≥8인 `rgba(0,0,0,a)` 사각형을 옅은 타원 3겹으로 바꿔 그림.
+- 단서: 1칸 책상은 `seatTop()`(tiles.js)으로 책상 윗면 한가운데에 놓음. 그림 아래 투명 여백은 `botPad()`로 재서 그림자에 맞닿게 함.
+- 지도: 안 가 본 방은 진검정 바탕+흰 "?", 설명은 줄바꿈 목록.

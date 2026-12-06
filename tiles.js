@@ -10,7 +10,7 @@ const artImg = i => ART[i] ??= Object.assign(new Image(), { onload: () => artCb(
 const TEX = {};
 export const tex = n => { const t = TEX[n] ??= Object.assign(new Image(), { onload: () => artCb(), src: `art/tex/${n}.png` }); return t.complete && t.naturalWidth ? t : null; };
 // 입장할 때 미리 받을 그림 목록(art/tex 전부). 목록에 없는 그림은 예전처럼 처음 쓸 때 받음. dev/test/check.py가 빠진 파일이 없는지 검사
-export const TEX_LIST = ["board_0", "board_1", "board_2", "c_desk", "c_f1a", "c_f1b", "c_f2a", "c_f2b", "c_f3a", "c_f3b", "c_f3c", "c_f4a", "c_f4b", "c_f4c", "c_locker", "c_r1", "c_r2", "c_sym", "c_talk", "clue_0", "clue_1", "clue_10", "clue_11", "clue_12", "clue_13", "clue_14", "clue_15", "clue_2", "clue_3", "clue_4", "clue_5", "clue_6", "clue_7", "clue_8", "clue_9", "easel", "easel_1", "ic_bag", "ic_battery", "ic_board", "ic_bubble", "ic_bulb", "ic_card", "ic_check", "ic_cross", "ic_door", "ic_drawer", "ic_flag", "ic_flashlight", "ic_flask", "ic_frame", "ic_ghost", "ic_globe", "ic_hand", "ic_hourglass", "ic_key", "ic_keypad", "ic_lever", "ic_lock", "ic_locker", "ic_magnifier", "ic_map", "ic_megaphone", "ic_mute", "ic_note", "ic_party", "ic_pause", "ic_puzzle", "ic_question", "ic_scientist", "ic_siren", "ic_speaker", "ic_stairs", "ic_star", "ic_statue", "ic_steth", "ic_stopwatch", "ic_thermo", "ic_unlock", "ic_warn", "ic_zzz", "panel", "pile_0", "pile_1", "plinth", "pz_f1a", "pz_f1b", "pz_f2a", "pz_f2b", "pz_f3a", "pz_f3b", "pz_f3c", "pz_f4a", "pz_f4b", "pz_f4c", "pz_r1", "pz_r2", "statue_0", "statue_1", "statue_2", "statue_3", "statue_4", "wall_0", "wall_1", "wall_2"];
+export const TEX_LIST = ["board_0", "board_1", "board_2", "c_desk", "c_f1a", "c_f1b", "c_f2a", "c_f2b", "c_f3a", "c_f3b", "c_f3c", "c_f4a", "c_f4b", "c_f4c", "c_locker", "c_r1", "c_r2", "c_sym", "c_talk", "clue_0", "clue_1", "clue_10", "clue_11", "clue_12", "clue_13", "clue_14", "clue_15", "clue_2", "clue_3", "clue_4", "clue_5", "clue_6", "clue_7", "clue_8", "clue_9", "easel", "easel_1", "ic_bag", "ic_battery", "ic_board", "ic_bubble", "ic_bulb", "ic_card", "ic_check", "ic_cross", "ic_door", "ic_drawer", "ic_flag", "ic_flashlight", "ic_flask", "ic_frame", "ic_ghost", "ic_globe", "ic_hand", "ic_hourglass", "ic_key", "ic_keypad", "ic_lever", "ic_lock", "ic_locker", "ic_magnifier", "ic_map", "ic_megaphone", "ic_mute", "ic_note", "ic_party", "ic_pause", "ic_puzzle", "ic_question", "ic_scientist", "ic_siren", "ic_speaker", "ic_stairs", "ic_star", "ic_statue", "ic_steth", "ic_stopwatch", "ic_thermo", "ic_unlock", "ic_warn", "ic_zzz", "panel", "plinth", "pz_f1a", "pz_f1b", "pz_f2a", "pz_f2b", "pz_f3a", "pz_f3b", "pz_f3c", "pz_f4a", "pz_f4b", "pz_f4c", "pz_r1", "pz_r2", "statue_0", "statue_1", "statue_2", "statue_3", "statue_4", "wall_0", "wall_1", "wall_2"];
 export const preloadTex = () => Promise.all(TEX_LIST.map(n => new Promise(ok => { const i = TEX[n] ??= Object.assign(new Image(), { onload: () => artCb(), src: `art/tex/${n}.png` }); if (i.complete) ok(); else i.addEventListener("load", ok), i.addEventListener("error", ok); })));
 const inGallery = (f, x, y) => (AREAS[f] ?? []).some(a => x >= a.x0 && x <= a.x1 && y >= a.y0 && y <= a.y1);
 const WALL = "#", BOUND = "#+Gabcr", FURN = "DBTLHPEUFNOAwpIgqexoh"; // P 컴퓨터 책상 E 이젤 U 좌대 F 전시 패널 N 침대 O 복사기 A 그림 더미
@@ -21,7 +21,11 @@ function art(key, paint) {
   if (!cv) {
     cv = document.createElement("canvas"); cv.width = cv.height = S;
     const g = cv.getContext("2d");
-    paint((x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, g);
+    paint((x, y, w, h, c) => {
+      const m = y >= 26 && h <= 4 && w >= 8 && /^rgba\(0,0,0,([\d.]+)\)$/.exec(c); // 물건 밑 바닥 그림자 → 가장자리가 옅어지는 타원(칸 폭 띠로 보이지 않게)
+      if (m) { g.fillStyle = `rgba(0,0,0,${m[1] * 0.5})`; for (const k of [0, 1, 2]) { g.beginPath(); g.ellipse(x + w / 2, y + h / 2 + 0.5, w / 2 - k * w * 0.14 + 1, (h + 1) / 2 - k * 0.35 + 0.5, 0, 0, 7); g.fill(); } return; }
+      g.fillStyle = c; g.fillRect(x, y, w, h);
+    }, g);
     cache.set(key, cv);
   }
   return cv;
@@ -337,14 +341,35 @@ const junk = (m, v, h) => art(`w${m}_${v}_${h & 15}`, (r) => {
   if (m & 4) CLUTTER[(h >> 5) % 6](r, 2 + (h >> 8) % 6, 24);                             // 아래로 이어짐
   if (!(m & 2) && (h & 2)) CLUTTER[(h >> 9) % 6](r, 0, 23);                              // 가끔 왼쪽 발치에도
 });
-// 작품 보관실: 아무렇게나 기대 세우고 쌓아 둔 캔버스·액자(v로 모양을 바꿈)
-const pile0 = v => art("A" + v, (r) => {
-  r(3, 27, 27, 3, "rgba(0,0,0,0.28)");
-  const cv = [["#f4efe4", "#c95a4a"], ["#e9dcc0", "#4a7ac9"], ["#f0e6d6", "#5a8a4a"], ["#d9b04a", "#2c4a6e"]];
-  const at = [[[3, 10, 14, 17], [12, 6, 16, 21], [7, 15, 18, 13]], [[4, 4, 12, 24], [14, 9, 15, 19], [9, 18, 20, 10]], [[6, 8, 20, 12], [3, 16, 13, 12], [15, 14, 14, 14]]][v % 3];
-  at.forEach(([x, y, w, h], i) => { const [bg, fg] = cv[(i + v) % 4];
-    r(x, y, w, h, "#5b4630"); r(x + 1, y + 1, w - 2, h - 2, bg); r(x + 3, y + 3, w - 6, Math.max(1, h - 6), fg); r(x + 1, y + 1, w - 2, 1, "#ffffff"); });
-});
+// 작품 보관실: 캔버스·액자·도화지 더미·말아 둔 종이·화판 가방(v%6으로 모양을 바꿈). 세운 것은 아래쪽 그림자 위에 얹힌다
+const canvasArt = (r, x, y, w, h, bg, kind) => { // 틀 + 캔버스 + 간단한 그림(0 풍경, 1 인물, 2 추상)
+  r(x, y, w, h, "#5b4630"); r(x + 1, y + 1, w - 2, h - 2, bg); r(x + 1, y + 1, w - 2, 1, "#ffffff");
+  const iw = w - 4, ih = h - 4, ix = x + 2, iy = y + 2;
+  if (kind === 0) { r(ix, iy, iw, ih >> 1, "#8fb8e0"); r(ix, iy + (ih >> 1), iw, ih - (ih >> 1), "#5a8a4a"); r(ix + 1, iy + (ih >> 1) - 1, Math.max(2, iw >> 1), 2, "#3f6a38"); }
+  else if (kind === 1) { r(ix, iy, iw, ih, "#d9b88a"); r(ix + (iw >> 2), iy + 1, Math.max(2, iw >> 1), Math.max(2, ih >> 1), "#e8c9a0"); r(ix + 1, iy + ih - 3, iw - 2, 3, "#4a6a9a"); }
+  else { r(ix, iy, iw, ih, "#f0e6d6"); r(ix, iy, iw >> 1, ih >> 1, "#c95a4a"); r(ix + (iw >> 1), iy + (ih >> 1), iw - (iw >> 1), ih - (ih >> 1), "#2c4a6e"); r(ix + 1, iy + ih - 2, iw - 2, 1, "#d9b04a"); }
+};
+const PILES = [
+  r => { r(2, 27, 28, 3, "rgba(0,0,0,0.3)"); canvasArt(r, 4, 9, 13, 19, "#f4efe4", 0); canvasArt(r, 14, 5, 14, 23, "#e9dcc0", 1); r(14, 22, 3, 6, "#5b4630"); }, // 풍경·인물 캔버스 두 장을 서로 기대 세움
+  r => { r(2, 27, 28, 3, "rgba(0,0,0,0.3)"); // 도화지 더미(납작) + 말아 세운 도화지
+    for (let i = 0; i < 5; i++) { r(3, 25 - i * 2, 20, 2, i & 1 ? "#f1ecdf" : "#fbf8ef"); r(3, 26 - i * 2, 20, 1, "#cfc6b0"); }
+    r(20, 8, 8, 19, "#f4efe4"); r(20, 8, 2, 19, "#d8d0bc"); r(26, 8, 2, 19, "#e6dfcc"); r(20, 8, 8, 2, "#cfc6b0"); r(20, 15, 8, 1, "#c95a4a"); r(20, 21, 8, 1, "#c95a4a"); },
+  r => { r(2, 27, 28, 3, "rgba(0,0,0,0.3)"); // 화판 가방(포트폴리오) 기대 세움 + 작은 캔버스
+    r(5, 4, 17, 24, "#2f3c4f"); r(5, 4, 17, 2, "#4a5a72"); r(5, 4, 2, 24, "#1f2a39"); r(20, 6, 2, 22, "#1f2a39"); r(9, 12, 9, 4, "#e9dcc0"); r(9, 12, 9, 1, "#ffffff"); r(13, 19, 1, 8, "#c95a4a"); r(11, 19, 5, 1, "#c95a4a");
+    canvasArt(r, 21, 15, 9, 13, "#f0e6d6", 2); },
+  r => { r(2, 27, 28, 3, "rgba(0,0,0,0.3)"); // 칸칸이 도화지를 꽂아 둔 나무 보관대
+    r(3, 4, 26, 24, "#7a5532"); r(3, 4, 26, 2, "#a07848"); r(3, 26, 26, 2, "#5a3a1e");
+    const cols = ["#f4efe4", "#e9dcc0", "#f0d9d9", "#d9e4ef", "#f4efe4", "#e6e0cf"];
+    for (let c = 0; c < 6; c++) { r(5 + c * 4, 7, 3, 18, cols[c]); r(5 + c * 4, 7, 3, 1, "#ffffff"); r(7 + c * 4, 7, 1, 18, "#bdb49d"); r(4 + c * 4, 7, 1, 18, "#5a3a1e"); }
+    r(28, 7, 1, 18, "#5a3a1e"); },
+  r => { r(3, 27, 26, 3, "rgba(0,0,0,0.3)"); // 도화지 말이를 꽂은 통
+    r(6, 17, 20, 11, "#6b7a8a"); r(6, 17, 20, 2, "#8c9bab"); r(6, 26, 20, 2, "#4a5663"); r(6, 21, 20, 1, "#55626f");
+    [[8, 5, "#f4efe4"], [13, 3, "#f0d9d9"], [18, 6, "#d9e4ef"], [22, 4, "#e9dcc0"]].forEach(([x, y, c]) => { r(x, y, 4, 15, c); r(x, y, 1, 15, "#cfc6b0"); r(x + 3, y, 1, 15, "#c4bba3"); r(x, y, 4, 1, "#ffffff"); }); },
+  r => { r(2, 27, 28, 3, "rgba(0,0,0,0.3)"); // 뒤집어 쌓은 캔버스(나무 틀 뒷면) + 앞을 향한 캔버스 한 장
+    r(3, 12, 14, 16, "#b08a5a"); r(3, 12, 14, 1, "#cfa874"); r(5, 14, 10, 12, "#9a7448"); r(5, 14, 10, 1, "#7d5d36"); r(9, 14, 2, 12, "#7d5d36");
+    canvasArt(r, 15, 7, 14, 21, "#e9dcc0", 0); r(15, 7, 1, 21, "#46361f"); },
+];
+const pile0 = v => art("A" + v, (r) => PILES[v % 6](r));
 // ── 새 가구 ──
 const monitor = () => art("PM", (r) => { // 컴퓨터 책상 위: 모니터 + 키보드(책상 그림 위에 겹쳐 그림)
   r(9, 3, 14, 10, "#2b2f3a"); r(10, 4, 12, 8, "#4f86c6"); r(10, 4, 12, 2, "#7fb0e6"); r(15, 13, 2, 3, "#2b2f3a"); r(12, 15, 8, 1, "#2b2f3a");
@@ -460,8 +485,14 @@ export const statue = () => texTile("Q", "statue_0") || statue0();
 const plinth = () => texTile("U", "plinth") || plinth0();
 const panel = () => texTile("F", "panel") || panel0();
 const easel = () => texTile("E", "easel") || easel0();
-const pile = v => texTile("A" + v, "pile_" + (v & 1)) || pile0(v);
+const pile = v => pile0(v);
 const exhibit = v => texTile("UG" + v, ["statue_0", "statue_3", "statue_2", "statue_1", "statue_4"][v]) || exhibit0(v);
+// 1칸 책상(의자 딸린 책상)의 윗면 가운데: 타일 32칸 기준 [x, y]. 여러 칸 책상이면 null
+export function seatTop(map, f, x, y) {
+  if (map[y][x] !== "D" || FURN_M(map, x, y, "D")) return null;
+  const fc = kindsOf(map, f).face[y * map[0].length + x];
+  return fc === "l" ? [10.5, 13] : fc === "r" ? [21.5, 13] : [16, 7];
+}
 export function drawTile(ctx, map, f, x, y, px, py, T) {
   const c = map[y][x], K = kindsOf(map, f), k = K.k[y * map[0].length + x], put = cv => ctx.drawImage(cv, px, py, T + 1, T + 1);
   if (c === WALL || c === "Y") { // Y = 벽에 걸린 온도계
@@ -480,7 +511,7 @@ export function drawTile(ctx, map, f, x, y, px, py, T) {
   else if (c === "E") put(easel());
   else if (c === "U") put(gal ? exhibit(((x >> 2) + y) % 5) : plinth());
   else if (c === "F") put(gal ? framed((x >> 1) % ART_NAMES.length) : panel());
-  else if (c === "A") put(pile(hash(x, y) % 3));
+  else if (c === "A") put(pile(hash(x, y) % 6));
   else if (c === "w") put(junk(FURN_M(map, x, y, "w"), (x * 7 + y * 3 + (hash(x, y) >> 4) % 3) % 14, hash(x, y) >>> 6)); // 옆 칸과 물건이 겹치지 않게 자리로 섞음
   else if (c === "p") { put(desk(FURN_M(map, x, y, "p"), 0)); put(monitor()); const dm = FURN_M(map, x, y, "p"); if (dm) put(divider(dm)); } // 칸막이 컴퓨터 책상: 붙은 책상 사이에 칸막이
   else if (c === "I") put(screen(FURN_M(map, x, y, "I")));
