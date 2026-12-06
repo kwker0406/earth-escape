@@ -274,3 +274,4 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - f2b·f3c: 틀리면 경고 문구 + 1초 뒤 `progress.noise = 지금+1000` → 경고음 2초 → 3초 뒤부터 추격(길이는 난이도별 `TIMING`, 쉬움 12초). 이미 추격·경고 중이면 문구만.
 - f3b: 풀면 3층 만화실 책상(58,48)·사물함(64,48)이 열린 그림으로 바뀌고, 둘 중 하나를 조사(`takeFlash`)해야 손전등(`progress.flashTaken`). 쉬움은 예전처럼 2층 라운지에서.
 - check.py: 온도계 붙이기, 지도 끌기(탭), 찍기 벌, 손전등 조사 추가. 화면 확인용 `shots/ui_therm.png`·`ui_map_placed.png`.
+- r1 문제는 팀마다 다름(온도 3개 × 항목 1개씩 합산). `check()`는 code형 숫자 답을 숫자로 비교(29 = 29.0).

@@ -76,6 +76,13 @@ export function buildPuzzles(seed, code, no, level = "hard") {
   const causes = [["과잉 방목", 1], ["무분별한 삼림 벌채", 1],
     ["대기 대순환 변화로 강수량 감소", 0], ["황사가 이웃 나라까지 날아감", 0]].map(([t, human], i) => ({ t, human, no: causeNo[i] }));
   const causeAns = String(causes.filter(c => c.human).reduce((s, c) => s + c.no, 0));
+  // 1층 조소 2실: IPCC 표(45쪽). 팀마다 서로 다른 온도 3개에서 항목을 하나씩 골라 더함(정답은 소수 첫째 자리까지)
+  const IP = { "+1.1": [1.2, 1.7, 1.3, 1], "+1.5": [1.9, 2.0, 1.5, 5], "+2": [2.6, 2.4, 1.7, 9], "+4": [5.1, 4.1, 2.7, 26] },
+    IT = [["가장 더운 날 기온 상승", "℃"], ["극한 가뭄 횟수", "배"], ["폭우 횟수", "배"], ["강설량 감소", "%"]];
+  const ipTemps = shuffle(Object.keys(IP), r).slice(0, 3), ipItems = ipTemps.map(() => Math.floor(r() * 4));
+  const ipSum = Math.round(ipTemps.reduce((t, k, i) => t + IP[k][ipItems[i]] * 10, 0)) / 10;
+  const ipAsk = ipTemps.map((k, i) => `${k} ℃일 때의 ${IT[ipItems[i]][0]}(${IT[ipItems[i]][1]})`).join(", ") + " 값을 모두 더하면?";
+
   const floors = [
     [], // 0번 비움(지하 없음)
     [ // 1층 · 36쪽 + 조소 2실(졸업 작품 〈경고〉, IPCC 45쪽) + 현관 탈출문
@@ -86,7 +93,7 @@ export function buildPuzzles(seed, code, no, level = "hard") {
         clues: ["✏️ 크로키북 조각 ①: 대기가 받은 것 — 태양 복사 흡수 23, 지표면 방출 104", "✏️ 크로키북 조각 ②: 대기가 받은 것 — 물의 증발 24, 대류와 전도 5 / 대기가 내보낸 것 — 우주로 복사 58",
           "✏️ 크로키북 조각 ③: 지표가 받은 것 — 태양 복사 47, 대기의 재복사 98 / 대기가 내보낸 것 — 지표로 재복사 98", "✏️ 크로키북 조각 ④: 지표가 내보낸 것 — 지표면 방출 116, 물의 증발 24, 대류와 전도 5"],
         hints: ["(크로키북이 네 조각으로 찢어져 있어. 팀원 것까지 다 모아야 해.)", "(물어본 곳이 '대기'인지 '지표'인지, '받은 것'인지 '내보낸 것'인지 골라서 더하자.)", "(복사 평형이라 받은 것의 합 = 내보낸 것의 합. 물어본 쪽 조각만 빠짐없이 더하면 돼!)"] },
-      { id: "r1", page: "45", title: "졸업 작품 〈경고〉", type: "code", ask: `조소 2실 맨 안쪽, 천을 덮어 둔 선배의 졸업 작품 〈경고〉. 녹아내리는 지구 조각상의 받침대에 질문이 새겨져 있다: "+2 ℃일 때의 폭우 횟수(배), +1.1 ℃일 때의 폭우 횟수(배), +4 ℃일 때의 강설량 감소(%)를 모두 더한 값은?" (숫자만)`, answer: "29",
+      { id: "r1", page: "45", title: "졸업 작품 〈경고〉", type: "code", ask: `조소 2실 맨 안쪽, 천을 덮어 둔 선배의 졸업 작품 〈경고〉. 녹아내리는 지구 조각상의 받침대에 질문이 새겨져 있다: "${ipAsk}" (숫자만, 단위는 무시하고 더한다. 소수는 첫째 자리까지)`, answer: String(ipSum),
         clues: ["🗿 〈경고〉 설명판 조각 — 지금(+1.1 ℃): 가장 더운 날 1.2 ℃↑, 극한 가뭄 1.7배, 폭우 1.3배, 강설량 1 % 감소", "🗿 〈경고〉 설명판 조각 — +1.5 ℃: 가장 더운 날 1.9 ℃↑, 극한 가뭄 2.0배, 폭우 1.5배, 강설량 5 % 감소",
           "🗿 〈경고〉 설명판 조각 — +2 ℃: 가장 더운 날 2.6 ℃↑, 극한 가뭄 2.4배, 폭우 1.7배, 강설량 9 % 감소", "🗿 〈경고〉 설명판 조각 — +4 ℃: 가장 더운 날 5.1 ℃↑, 극한 가뭄 4.1배, 폭우 2.7배, 강설량 26 % 감소"],
         hints: ["(설명판이 네 조각으로 깨져 학교 곳곳에 흩어졌어. 물어본 온도의 조각을 가진 사람을 찾아.)", "(산업화 이전보다 몇 ℃ 올랐을 때인지 먼저 확인!)", "(그 조각에서 물어본 항목의 숫자를 그대로 써.)"] },
@@ -186,6 +193,8 @@ export const ROLL = SYMBOLS.map((s, i) => `${i + 1} ${s}`).join(" · "); // 보�
 export function check(pz, input) {
   if (pz.type === "map") return input.length === Object.keys(pz.answer).length && input.every(([z, c]) => pz.answer[z] === c);
   if (pz.type === "pair") return input.length === pz.left.length && input.every(([l, rr]) => l === rr);
+  const a = Number(norm(input)), b = Number(pz.answer); // 숫자 답은 29와 29.0을 같게 봄
+  if (pz.type === "code" && norm(input) !== "" && !isNaN(a) && !isNaN(b)) return Math.abs(a - b) < 1e-9;
   return norm(input) === norm(pz.answer);
 }
 
