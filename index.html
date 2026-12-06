@@ -1475,10 +1475,10 @@ function clueMark(ctx, ch, x, y, k, h, tx, ty, cc) { // 도트 단서: 책상 �
     const MEMO = [0, 1, 2, 9, 13], hh = Math.abs(h); // 이젤 위에는 쪽지·메모만, 구겨진 종이(7)는 책상·바닥에만
     const cid = cc?.t?.startsWith("💬") ? "talk" : cc?.t?.startsWith("🔖") ? "sym" : cc?.key?.replace(/-\d+$/, ""), own = tex("c_" + cid), img = own?.complete && own.naturalWidth ? own : tex("clue_" + (ch === "E" ? MEMO[hh % MEMO.length] : hh % 16)); // 퍼즐 내용에 맞는 단서 그림
     if (img && ch === "E") { const s = Math.round(T * 0.3); ctx.drawImage(img, Math.round(x - s / 2), Math.round(y - T * 0.2), s, s); } // 이젤 캔버스에 붙은 쪽지
-    else if (img) { const s = Math.round(T / 2), hh7 = Math.abs(h) % 16 === 7; const sw = hh7 ? 3 : 8; ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fillRect(x - q(sw / 2), y + q(hh7 ? 4 : 8), q(sw), q(hh7 ? 1 : 2)); ctx.drawImage(img, Math.round(x - s / 2), Math.round(y + T / 2 - s - q(2)), s, s); } // 구겨진 종이는 작게
+    else if (img) { const s = Math.round(T / 2), hh7 = Math.abs(h) % 16 === 7; const sw = hh7 ? 3 : 8; ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fillRect(x - q(sw / 2), y + (MAP[ty + 1]?.[tx] === ch ? q(4) : -q(3)), q(sw), q(hh7 ? 1 : 2)); ctx.drawImage(img, Math.round(x - s / 2), Math.round(y + (MAP[ty + 1]?.[tx] === ch ? q(4) : -q(3)) - s), s, s); } // 책상 윗면(맨 아래 줄이면 앞 테두리 위, 아니면 칸 가운데) 위에 올려 둠(앞 테두리에 걸치지 않게). 구겨진 종이는 작게
     else { ctx.fillStyle = "#e9dfc2"; ctx.fillRect(x - q(5), y - q(7), q(10), q(14)); ctx.fillStyle = "#4a4236"; for (let i = 0; i < 3; i++) ctx.fillRect(x - q(3), y - q(4) + q(i * 3), q(6), q(1)); }
   }
-  pixStar(ctx, x + q(5), y + q(1), 2 + pulse * 2, u); pixStar(ctx, x - q(5), y + q(4), 1 + pulse, u); // 별빛 두 개
+  { const dy = MAP[ty + 1]?.[tx] === ch ? q(4) : -q(3); pixStar(ctx, x + q(5), y + dy - q(15), 2 + pulse * 2, u); pixStar(ctx, x - q(5), y + dy - q(9), 1 + pulse, u); } // 별빛 두 개
 }
 function pixStar(ctx, x, y, r, u) { // 네 갈래 도트 별: 가운데 1점 + 십자(반지름 r점). 크기가 박자에 맞춰 커졌다 작아짐
   ctx.fillStyle = "#fff"; const p = Math.max(1, Math.round(u)), c = (dx, dy) => ctx.fillRect(Math.round(x + dx * p), Math.round(y + dy * p), p, p);

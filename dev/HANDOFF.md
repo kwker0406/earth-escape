@@ -277,3 +277,4 @@ gh run list -R kwker0406/earth-escape -L 1 --json headSha,status,conclusion
 - r1 문제는 팀마다 다름(온도 3개 × 항목 1개씩 합산). `check()`는 code형 숫자 답을 숫자로 비교(29 = 29.0).
 - teacher.html: 새 반 만들기 칸이 카드 밖으로 넘치던 것 수정(form 열 minmax(0,1fr), 입력 width 100%).
 - 단서 그림 크기를 가로세로 절반(넓이 1/4)으로 줄임(책상 T/2, 이젤 0.3T), 별빛도 그림 가까이.
+- 걷기 그림(chars/*_walk_*.png)을 서 있는 그림과 같은 키·발 위치로 맞춤(dev/pixellab/walknorm.py). 단서 그림은 책상 윗면 위(맨 아래 줄은 앞 테두리 위)에 놓음.
