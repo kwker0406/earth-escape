@@ -260,14 +260,14 @@ export function sprite(kind, dir = "d", frame = 0) {
   const ctx = cv.getContext("2d");
   if (ch?.png) { // PixelLab 그림(512×512, 4배로 저장): 파일이 늦게 오므로 받는 즉시 같은 캔버스에 그림(걸을 때는 2px 위로)
     // 걷기 그림이 있는 방향(ch.walk: "d","u","r" 중; 왼쪽은 오른쪽을 뒤집음)은 8장 띠에서 frame-1번째 칸, 없으면 서 있는 그림을 2px 띄움
-    const wd = dir === "l" ? "r" : dir, walk = frame && ch.walk?.includes(wd), name = { d: "south", u: "north", r: "east", l: "west" };
-    const url = new URL(`./chars/${ch.png}_${walk ? "walk_" + name[wd] : name[dir]}.png`, import.meta.url).href;
+    const wd = dir === "l" ? "r" : dir, walk = (frame || wd === "r") && ch.walk?.includes(wd), name = { d: "south", u: "north", r: "east", l: "west" };
+    const url = new URL(`./chars/${ch.png}_${walk ? "walk_" + name[wd] : name[wd]}.png`, import.meta.url).href; // 서 있을 때도 왼쪽은 오른쪽 그림을 뒤집어 씀(걸을 때와 같은 옆모습)
     const paint = img => { ctx.imageSmoothingQuality = "high";
-      if (walk) { const S = img.height; if (dir === "l") { ctx.translate(N, 0); ctx.scale(-1, 1); } ctx.drawImage(img, ((frame - 1) % (img.width / S)) * S, 0, S, S, 0, 0, N, N); ctx.setTransform(1, 0, 0, 1, 0, 0); }
-      else ctx.drawImage(img, 0, frame ? -2 : 0, N, N);
+      if (walk) { const S = img.height; if (dir === "l") { ctx.translate(N, 0); ctx.scale(-1, 1); } ctx.drawImage(img, ((frame ? frame - 1 : 2) % (img.width / S)) * S, 0, S, S, 0, 0, N, N); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+      else { if (dir === "l") { ctx.translate(N, 0); ctx.scale(-1, 1); } ctx.drawImage(img, 0, frame ? -2 : 0, N, N); ctx.setTransform(1, 0, 0, 1, 0, 0); }
       ctx.globalCompositeOperation = "destination-over"; painter(ctx).oval(64, 121, 22, 3, SHADOW); };
     const im = loadPng(url); // 같은 파일은 한 번만 받아서 풀기(서 있기·걸음 3장이 함께 씀)
-    if (walk && im.waiting) return sprite(kind, dir, 0); // 걷기 그림을 받는 동안 빈 칸이 그려져 캐릭터가 사라졌다 나타남 → 서 있는 그림으로 대신(이 프레임은 저장하지 않음)
+    if (walk && frame && im.waiting) return sprite(kind, dir, 0); // 걷기 그림을 받는 동안 빈 칸이 그려져 캐릭터가 사라졌다 나타남 → 서 있는 그림으로 대신(이 프레임은 저장하지 않음)
     im.waiting ? im.waiting.push(paint) : paint(im);
     cache.set(key, cv); return cv;
   }
