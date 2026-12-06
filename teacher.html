@@ -25,9 +25,9 @@
   #classes { display:flex; flex-direction:column; gap:6px; }
   #classes button { text-align:left; background:var(--panel); }
   #classes button.sel { outline:2px solid var(--hot); }
-  form { display:grid; gap:8px; background:var(--panel); padding:12px; border-radius:12px; }
+  form { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; background:var(--panel); padding:12px; border-radius:12px; }
   form label { display:grid; gap:4px; font-size:13px; color:var(--dim); }
-  form input, form select { padding:8px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--text); }
+  form input, form select { width:100%; min-width:0; padding:8px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--text); }
   #board { padding:20px; }
   #empty { color:var(--dim); padding:40px 0; }
   #top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; margin-bottom:18px; }
