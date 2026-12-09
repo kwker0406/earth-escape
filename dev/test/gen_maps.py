@@ -197,29 +197,29 @@ def floor_map(f, spec):
     return [''.join(r) for r in g], rooms, areas
 
 # 조소 1실(오1~2, 밝음): 조각상(Q)을 밀어 길을 만듦. 바닥 m(보충쌤 못 들어옴). 복도 문은 아래쪽 하나, 위쪽 벽 문(x=96)으로 2실에 들어감
-# 조각상 11개(길을 막는 것 + 헷갈리게 하는 것), 최소 12번 밀어야 함(test/statues.test.mjs가 확인). 입구 (0,23) → 출구 (6,0)
+# 조각상 16개(길을 막는 것 + 헷갈리게 하는 것), 최소 17번 밀어야 함(test/statues.test.mjs가 확인). 입구 (0,23) → 출구 (6,0)
 SOKO = ["######.##",
         "#...Q...#",
-        "#.#####Q#",
-        "#.......#",
-        "####.####",
-        "#.......#",
-        "#.##.##.#",
-        "#.......#",
-        "##Q###.##",
+        "#.#####.#",
         "#....Q..#",
+        "####.####",
+        "#.QQ....#",
         "#.##.##.#",
-        "#..Q....#",
+        "#..Q..Q.#",
+        "##.###.##",
+        "#..Q.Q.Q#",
+        "#.##.##.#",
+        "#....Q..#",
         "######.##",
         "######.##",
-        "#....#..#",
-        "#.##Q#.##",
+        "#Q...#..#",
+        "#.##.#.##",
         "#..#...##",
         "##.##.#.#",
         "#...#...#",
-        "#.#..Q#.#",
-        "#.#.#.#Q#",
-        "#..Q#...#",
+        "#.#.Q.#Q#",
+        "#.#Q#.#.#",
+        "#...#...#",
         "##.##Q#.#",
         "..Q....##",
         "#########"]
@@ -242,23 +242,23 @@ def sculpture_rooms(g, rooms):
                 k = (x + dx, y + dy)
                 if inside(k) and grid[k[1]][k[0]] == 'z' and k not in d: d[k] = d[(x, y)] + 1; q.append(k)
         return d
-    def maze(seed):                                           # 자라는 나무(절반은 막 판 길 이어 파기 = 긴 복도, 절반은 아무 데서나 가지 = 갈림길)
+    def maze(seed):                                           # 자라는 나무(92%는 막 판 길 이어 파기 = 길고 꼬불꼬불한 복도, 나머지는 아무 데서나 가지 = 갈림길)
         r = random.Random(seed); m = [['#'] * W2 for _ in range(H2)]; m[GOAL[1]][GOAL[0]] = 'z'; live = [GOAL]
         while live:
-            i = len(live) - 1 if r.random() < 0.5 else r.randrange(len(live)); x, y = live[i]
+            i = len(live) - 1 if r.random() < 0.92 else r.randrange(len(live)); x, y = live[i]
             nb = [(x + dx, y + dy, dx, dy) for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)) if inside((x + dx, y + dy)) and m[y + dy][x + dx] == '#']
             if not nb: live.pop(i); continue
             nx, ny, dx, dy = r.choice(nb); m[y + dy // 2][x + dx // 2] = 'z'; m[ny][nx] = 'z'; live.append((nx, ny))
         return m
     def score(m):                                             # 난관 점수: 정답 길 위 갈림길 수(헷갈림) + 막다른 길 수 + 길이
         d = bfs(m, ENT); n = d.get(GOAL)
-        if not n or not 80 <= n <= 130: return -1, 0, 0, 0
+        if not n or not 110 <= n <= 240: return -1, 0, 0, 0
         g2 = bfs(m, GOAL); path = [k for k in d if d[k] + g2.get(k, 999) == n]
         deg = lambda k: sum(inside((k[0] + dx, k[1] + dy)) and m[k[1] + dy][k[0] + dx] == 'z' for dx, dy in D4)
         forks = sum(deg(k) >= 3 for k in path); dead = sum(deg(k) == 1 for k in d)
         goal_side = sum(m[GOAL[1] + dy][GOAL[0] + dx] == 'z' for dx, dy in D4) == 1   # 목표로 들어가는 입구는 하나
-        return forks * 3 + dead + n / 5 + (20 if goal_side else 0), n, forks, dead
-    seed = max(range(1500), key=lambda s: score(maze(s))[0]); m = maze(seed)
+        return forks * 4 + dead + n / 3 + (20 if goal_side else 0), n, forks, dead
+    seed = max(range(4000), key=lambda s: score(maze(s))[0]); m = maze(seed)
     # 고리 3개: 벽 한 칸씩 터서 보충쌤을 빙 돌려 따돌릴 곳. 길이는 85% 넘게 지키고, 고리 둘레 14~50칸, 서로 6칸 넘게 떨어지게, 목표 둘레(5칸 안)는 피함
     d0 = bfs(m, ENT)[GOAL]; picked = []
     for _ in range(3):
@@ -307,7 +307,7 @@ WC = lambda: [("남자 화장실", Tp(79, 80), '.', 'toilet', {"dl": [0]}), ("�
 SPEC = {
   1: {"rooms": [("과학실", A("위1", "위2"), '.', 'lab'), ("과학준비실", A("위3"), '.', 'storage'),
                 ("예원갤러리", A("위4", "위5"), '.', 'gallery'), ("작품 보관실", Tp(72, 77), '.', 'artpile', {"dl": [1]}), *WC(),
-                ("등사실", A("아래1"), '.', 'print'), ("보충학습실", Bt(14, 18), 'G'), ("교장실", Bt(20, 25), '.', 'principal'),
+                ("등사실", A("아래1"), '.', 'print'), ("보충학습실", Bt(14, 18), 'G'), ("교장실", Bt(20, 25), '.', 'principal', {"dl": [1]}),
                 ("행정실", A("아래3"), '.', 'office'),
                 ("소묘 1실", (46, BY[0], 64, BY[1], 'bot'), '.', 'easel'), ("소묘 2실", (66, BY[0], 83, BY[1], 'bot'), '.', 'easel')],
       "skip": "ALL",                                                                  # 오1~4는 조소 1·2실(따로 만듦)
@@ -319,17 +319,17 @@ SPEC = {
                 ("2-2반", A("아래1"), '.'), ("2-3반", A("아래2"), '.'), ("2-4반", A("아래3"), '.'),
                 ("2-5반", Bt(40, 51), '.'), ("3-4반", Bt(53, 64), '.'), ("3-5반", Bt(66, 77), '.'), ("통합지원반", Bt(79, 83), '.', 'support', {"dl": [1]}),
                 ("서양화 1실", (RX[0], 42, RX[1], 59, 'right'), '.', 'easel'), ("서양화 2실", (RX[0], 23, RX[1], 40, 'right'), '.', 'easel'),
-                ("미술과 강사실", (RX[0], 61, RX[1], 66, 'right'), '.', 'office_np')],
+                ("미술과 강사실", (RX[0], 61, RX[1], 66, 'right'), '.', 'office_np', {"dl": [1]})],
       "skip": "ALL",
       "put": {("", 55, TY[0]): '1', ("보건실", 3, 2): '2', ("2교무실", 1, 4): '3',
               ("2-3반", *TD): '4', ("서양화 1실", *TD): '5'},                         # 4·5는 쉬움 전용(엘니뇨 채점표·사막 모래병)
       "lockers": LOCK_CORR},
-  3: {"rooms": [("보충학습실", Tp(1, 5), 'G'), ("1교무실", Tp(7, 12), '.', 'office1'), ("본교무실", Tp(14, 31), '.', 'office'),
+  3: {"rooms": [("보충학습실", Tp(1, 5), 'G'), ("1교무실", Tp(7, 12), '.', 'office1', {"dl": [1]}), ("본교무실", Tp(14, 31), '.', 'office'),
                 ("교사 휴게실", Tp(33, 38), '.', 'tlounge', {"dl": [1]}), ("평가실", Tp(46, 51), 'b', 'office_s'),
                 ("만화실", Tp(53, 64), '.', 'pc'), ("애니메이션실", Tp(66, 77), '.', 'pc'), *WC(),
                 ("1-1반", A("아래1"), '.'), ("1-2반", A("아래2"), '.'), ("1-3반", A("아래3"), '.'),
                 ("1-4반", Bt(40, 51), '.'), ("1-5반", Bt(53, 64), '.'),
-                ("상담실", Bt(66, 70), '.', 'counsel'), ("3교무실", Bt(72, 77), 'c', 'office_s'), ("학생부 교무실", Bt(79, 83), '.', 'student'),
+                ("상담실", Bt(66, 70), '.', 'counsel', {"dl": [1]}), ("3교무실", Bt(72, 77), 'c', 'office_s'), ("학생부 교무실", Bt(79, 83), '.', 'student', {"dl": [1]}),
                 ("한국화 1실", (RX[0], 37, RX[1], 55, 'right'), '.', 'ink'), ("한국화 2실", (RX[0], 17, RX[1], 35, 'right'), '.', 'ink'),
                 ("미술과 연구실", (RX[0], 56, RX[1], 61, 'right'), '.', 'artlab', {"dl": [1]}),
                 ("미술과 휴게실", (RX[0], 63, RX[1], 66, 'right'), '.', 'artlounge', {"dl": [], "link": (94, 62)})],

@@ -22,8 +22,8 @@ function solve(S0) { // 너비 우선: (사람이 닿는 구역, 조각상 자�
   }
   return null;
 }
-assert.equal(start.size, 11, "조각상 11개");
-const n = solve(start); assert.ok(n >= 12 && n <= 16, "최소 밀기 " + n);
+assert.equal(start.size, 16, "조각상 16개");
+const n = solve(start); assert.ok(n >= 17 && n <= 24, "최소 밀기 " + n);
 assert.ok(!reach(door1, start).has(door2 + ""), "조각상을 안 밀어도 지나갈 수 있음");
 // 2실: 입구에서 IPCC 퍼즐 칸(3)까지 z로 이어짐
 const goal = (() => { for (let y = 0; y < H; y++) { const x = M[y].indexOf("3"); if (x >= 0) return [x, y]; } })();
