@@ -249,7 +249,8 @@ export const preloadChar = kind => {
   const ch = kind === "teacher" ? TEACHER : CHARS[kind]; if (!ch?.png) return Promise.resolve();
   const name = { d: "south", u: "north", r: "east", l: "west" };
   const files = [...Object.values(name), ...[...(ch.walk ?? "")].map(d => "walk_" + name[d])];
-  return Promise.all(files.map(f => new Promise(ok => { const im = loadPng(new URL(`./chars/${ch.png}_${f}.png`, import.meta.url).href); if (im.waiting) { im.waiting.push(ok); im.addEventListener("error", ok); } else ok(); })));
+  return Promise.all(files.map(f => new Promise(ok => { const im = loadPng(new URL(`./chars/${ch.png}_${f}.png`, import.meta.url).href); if (im.waiting) { im.waiting.push(ok); im.addEventListener("error", ok); } else ok(); })))
+    .then(() => { for (const d of "dulr") for (let f = 0; f <= 8; f++) sprite(kind, d, f); }); // 받자마자 4방향×9걸음을 모두 미리 만들어 둠 → 걷다가 처음 쓰는 프레임을 그 자리에서 만들며 생기던 끊김 방지
 };
 export function sprite(kind, dir = "d", frame = 0) {
   const key = `${kind}|${dir}|${frame}`;
