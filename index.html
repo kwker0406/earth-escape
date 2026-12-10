@@ -739,8 +739,6 @@ function actions() {
   if (F) out.push({ label: "🖼 그림 감상", run: () => openPainting(PAINTINGS[(F[0] >> 1) % PAINTINGS.length]) });
   if (me.f === 3 && solved("f3b") && !progress.flashTaken) { const hit = Object.entries(STASH).find(([, [sx, sy]]) => NEAR.some(([dx, dy]) => me.x + dx === sx && me.y + dy === sy));
     if (hit) out.push({ label: hit[0] === "desk" ? "🗄 열린 책상 조사" : "🗄 열린 사물함 조사", run: () => takeFlash(hit[0]) }); }
-  const here = me.y * MAP[0].length + me.x, sign = (ROOMS[me.f] ?? []).find(r => r.name !== "현관" && Math.abs(r.door[0] - me.x) + Math.abs(r.door[1] - me.y) <= 1 && !roomCells(me.f).get(r.name)?.includes(here)); // 문 앞(방 밖)에서 명패 읽기
-  if (sign) out.push({ label: "🚪 명패 보기", run: () => toast(`🚪 명패: ${sign.name}`, 3000) });
   const B = NEAR.map(([dx, dy]) => [me.x + dx, me.y + dy]).find(([x, y]) => MAP[y]?.[x] === "B");
   if (B) out.push({ label: "🧑‍🏫 칠판 보기", run: () => openBoard() });
   const near = mySparkles().filter(c => MAP[c.y][c.x] !== "B" && NEAR.some(([dx, dy]) => c.x === me.x + dx && c.y === me.y + dy)); // 칠판 단서는 칠판 보기에서
@@ -751,6 +749,8 @@ function actions() {
   if (me.f === 1 && studio(MAP[me.y][me.x]) && progress.statues) out.push({ label: "🗿 조각상을 처음 자리로 되돌리기", run: () => { net.changeProgress(p => ({ ...p, statues: null })); toast("🗿 조각상이 처음 자리로 돌아갔다", 2000); } });
   if (D4.some(([dx, dy]) => MAP[me.y + dy]?.[me.x + dx] === "G") && Object.entries(mates).some(([id, m]) => id !== me.uid && m.online && m.jail && sameFloor(m)))
     out.push({ label: "🔓 보충실 친구 구출", run: () => { net.rescue(me.f); toast("🔓 보충실 문을 열었다!", 2500); } });
+  const here = me.y * MAP[0].length + me.x, sign = (ROOMS[me.f] ?? []).find(r => r.name !== "현관" && Math.abs(r.door[0] - me.x) + Math.abs(r.door[1] - me.y) <= 1 && !roomCells(me.f).get(r.name)?.includes(here)); // 문 앞(방 밖)에서 명패 읽기
+  if (sign && !out.length) out.push({ label: "🚪 명패 보기", run: () => toast(`🚪 명패: ${sign.name}`, 3000) });
   return out;
 }
 $("actBtn").onclick = () => {
