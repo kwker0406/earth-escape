@@ -739,6 +739,8 @@ function actions() {
   if (F) out.push({ label: "🖼 그림 감상", run: () => openPainting(PAINTINGS[(F[0] >> 1) % PAINTINGS.length]) });
   if (me.f === 3 && solved("f3b") && !progress.flashTaken) { const hit = Object.entries(STASH).find(([, [sx, sy]]) => NEAR.some(([dx, dy]) => me.x + dx === sx && me.y + dy === sy));
     if (hit) out.push({ label: hit[0] === "desk" ? "🗄 열린 책상 조사" : "🗄 열린 사물함 조사", run: () => takeFlash(hit[0]) }); }
+  const here = me.y * MAP[0].length + me.x, sign = (ROOMS[me.f] ?? []).find(r => r.name !== "현관" && Math.abs(r.door[0] - me.x) + Math.abs(r.door[1] - me.y) <= 1 && !roomCells(me.f).get(r.name)?.includes(here)); // 문 앞(방 밖)에서 명패 읽기
+  if (sign) out.push({ label: "🚪 명패 보기", run: () => toast(`🚪 명패: ${sign.name}`, 3000) });
   const B = NEAR.map(([dx, dy]) => [me.x + dx, me.y + dy]).find(([x, y]) => MAP[y]?.[x] === "B");
   if (B) out.push({ label: "🧑‍🏫 칠판 보기", run: () => openBoard() });
   const near = mySparkles().filter(c => MAP[c.y][c.x] !== "B" && NEAR.some(([dx, dy]) => c.x === me.x + dx && c.y === me.y + dy)); // 칠판 단서는 칠판 보기에서
@@ -1299,14 +1301,14 @@ const WALL_PZ = new Set(["f2a"]); // 온도계 두 개: 칸은 벽 바로 아래
 const pzArt = id => { const im = tex("pz_" + id); return im?.complete && im.naturalWidth ? im : null; }; // 퍼즐 오브젝트 그림(art/tex/pz_<퍼즐 id>.png). 아직 안 왔으면 null
 const NIGHT = "#6672b0"; // 밤 색조(지도에 곱함): 붉은 기를 가장 많이, 푸른 기를 가장 적게 줄임
 onArt(() => { bg.key = ""; drawKey = ""; }); // 갤러리 그림을 불러오면 액자를 다시 그림
-function paintBg(cx, cy, see, dpr) {
+function paintBg(cx, cy, see, dpr, VW, VH) { // VW·VH: 그릴 칸 수(화면보다 넓게 그려 두면 걸을 때마다 다시 그리지 않아도 됨)
   const W = MAP[0].length, H = MAP.length, cvb = bg.cv;
-  const w = (VIEW_W + 2) * T * dpr, h = (VIEW_H + 2) * T * dpr;
+  const w = (VW + 2) * T * dpr, h = (VH + 2) * T * dpr;
   if (cvb.width !== w || cvb.height !== h) { cvb.width = w; cvb.height = h; } else cvb.getContext("2d").clearRect(0, 0, w, h);
   const ctx = cvb.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false; const seenPz = [], icons = [], spots = [], unseen = [];
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  for (let y = Math.floor(cy); y < Math.min(H, cy + VIEW_H + 1); y++)
-    for (let x = Math.floor(cx); x < Math.min(W, cx + VIEW_W + 1); x++) {
+  for (let y = Math.floor(cy); y < Math.min(H, cy + VH + 1); y++)
+    for (let x = Math.floor(cx); x < Math.min(W, cx + VW + 1); x++) {
       const c = MAP[y][x], px = Math.round((x - cx) * T), py = Math.round((y - cy) * T);
       if (!see(x, y)) { unseen.push([px, py]); continue; }
       drawTile(ctx, MAP, me.f, x, y, px, py, T); // 도트 타일(tiles.js)
@@ -1317,7 +1319,7 @@ function paintBg(cx, cy, see, dpr) {
       if ("FU".includes(c) && (AREAS[me.f] ?? []).some(a => x >= a.x0 && x <= a.x1 && y >= a.y0 && y <= a.y1)) spots.push([px + T / 2, py + T / 2]);
     }
   // 한밤의 학교: 지도 전체를 푸르스름하게 가라앉히고(곱하기), 갤러리 작품에만 따뜻한 조명을 얹음
-  ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, (Math.min(W, cx + VIEW_W + 1) - Math.floor(cx)) * T, (Math.min(H, cy + VIEW_H + 1) - Math.floor(cy)) * T); // 지도가 있는 곳까지만
+  ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, (Math.min(W, cx + VW + 1) - Math.floor(cx)) * T, (Math.min(H, cy + VH + 1) - Math.floor(cy)) * T); // 지도가 있는 곳까지만
   ctx.globalCompositeOperation = "source-atop";                                         // 아래 조명은 그려진 칸에만
   for (const [px, py] of unseen) ctx.clearRect(px, py, T, T);                    // 곱하기는 빈 곳도 칠하므로 안 보이는 칸은 다시 비움
   for (const [x, y] of spots) { const gr = ctx.createRadialGradient(x, y, 0, x, y, T * 1.5);
@@ -1327,8 +1329,8 @@ function paintBg(cx, cy, see, dpr) {
   for (const [icon, x, y] of icons) { const im = tex("ic_" + IC[icon]), s = Math.round(T * 0.62); if (im) ctx.drawImage(im, Math.round(x - s / 2), Math.round(y - s / 2), s, s); else ctx.fillText(icon, x, y); }
   if (seenPz.length && playing()) markFound(seenPz);
   // 모이는 곳: 쓸 수 있는 계단·엘리베이터 1칸 안(바닥만). 올라가는 계단 연두, 내려가는 계단 하늘색, 엘리베이터 연보라
-  for (let y = Math.floor(cy) - 1; y < Math.min(H, cy + VIEW_H + 2); y++)
-    for (let x = Math.floor(cx) - 1; x < Math.min(W, cx + VIEW_W + 2); x++)
+  for (let y = Math.floor(cy) - 1; y < Math.min(H, cy + VH + 2); y++)
+    for (let x = Math.floor(cx) - 1; x < Math.min(W, cx + VW + 2); x++)
       if (STAIRS.includes(MAP[y]?.[x]) && moves(MAP[y][x]).length) {
         ctx.fillStyle = ZONE_COLOR[zoneKind(MAP[y][x])];
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const c = MAP[y + dy]?.[x + dx];
@@ -1338,7 +1340,7 @@ function paintBg(cx, cy, see, dpr) {
   for (const r of ROOMS[me.f] ?? []) {
     const sg = signOf(r); if (!sg) continue;
     const { tx, ty } = sg;
-    if (!see(tx, ty) || tx < cx - 3 || tx > cx + VIEW_W + 3 || ty < cy - 2 || ty > cy + VIEW_H + 2) continue;
+    if (!see(tx, ty) || tx < cx - 3 || tx > cx + VW + 3 || ty < cy - 2 || ty > cy + VH + 2) continue;
     drawSign(ctx, (tx - cx) * T + T / 2, (ty - cy) * T + T / 2, sg, r.name);
   }
 }
@@ -1371,10 +1373,12 @@ function draw() {
   ctx.imageSmoothingEnabled = false; // 도트가 번지지 않게(캔버스 크기가 바뀌면 초기화되므로 매번)
   ctx.fillStyle = "#05040a"; ctx.fillRect(0, 0, cv.width, cv.height);
   // 바닥·벽·가구·명패·초록 칸은 따로 한 장에 그려 두고, 카메라가 한 칸 넘어가거나 보이는 구역·문·퍼즐 상태가 바뀔 때만 다시 그림
-  const fx = Math.floor(cx), fy = Math.floor(cy), dpr = Math.min(2, devicePixelRatio || 1);
-  const bk = [me.f, fx, fy, T, VIEW_W, VIEW_H, dpr, see.sig, PZ?.level, JSON.stringify(progress.keys ?? {}), JSON.stringify(progress.solved ?? {})].join("|");
-  if (bg.key !== bk) { bg.key = bk; paintBg(fx, fy, see, dpr); }
-  ctx.drawImage(bg.cv, Math.round((fx - cx) * T), Math.round((fy - cy) * T), bg.cv.width / dpr, bg.cv.height / dpr);
+  const fx = Math.floor(cx), fy = Math.floor(cy), dpr = 1; // 배경은 1배 해상도로 그림(타일 원본이 32px이라 도트는 거의 같고, 그릴 점은 4분의 1)
+  // 화면 밖으로 BG_M칸씩 더 그려 두고, 카메라가 그 범위를 벗어날 때만 다시 그림(한 칸 걸을 때마다 다시 그리면 느린 폰에서 끊김)
+  const BG_M = 2, bk = [me.f, T, VIEW_W, VIEW_H, dpr, see.sig, PZ?.level, JSON.stringify(progress.keys ?? {}), JSON.stringify(progress.solved ?? {})].join("|");
+  if (bg.key !== bk || fx < bg.ox || fx > bg.ox + 2 * BG_M || fy < bg.oy || fy > bg.oy + 2 * BG_M) {
+    bg.key = bk; bg.ox = Math.max(0, fx - BG_M); bg.oy = Math.max(0, fy - BG_M); paintBg(bg.ox, bg.oy, see, dpr, VIEW_W + 2 * BG_M, VIEW_H + 2 * BG_M); }
+  ctx.drawImage(bg.cv, Math.round((bg.ox - cx) * T), Math.round((bg.oy - cy) * T), bg.cv.width / dpr, bg.cv.height / dpr);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.font = `${T * 0.6}px sans-serif`; // 바닥에 떨어진 물건
   for (const [id, v] of Object.entries(items)) if (v && !v.by && v.f === me.f && see(v.x, v.y)) ctx.fillText(ITEM[id].split(" ")[0], (v.x - cx) * T + T / 2, (v.y - cy) * T + T / 2);
