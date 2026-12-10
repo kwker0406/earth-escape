@@ -1336,7 +1336,7 @@ function paintBg(cx, cy, see, dpr, VW, VH) { // VW·VH: 그릴 칸 수(화면보
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const c = MAP[y + dy]?.[x + dx];
           if (c && !"#".includes(c) && !STAIRS.includes(c) && see(x + dx, y + dy)) ctx.fillRect((x + dx - cx) * T, (y + dy - cy) * T, T, T); }
       }
-  // 교실 명패: 문틀 위 벽에 붙은 얇은 명패
+  // 교실 명패: 문 옆 벽에서 복도 쪽으로 튀어나온 명패
   for (const r of ROOMS[me.f] ?? []) {
     const sg = signOf(r); if (!sg) continue;
     const { tx, ty } = sg;
@@ -1344,27 +1344,23 @@ function paintBg(cx, cy, see, dpr, VW, VH) { // VW·VH: 그릴 칸 수(화면보
     drawSign(ctx, (tx - cx) * T + T / 2, (ty - cy) * T + T / 2, sg, r.name);
   }
 }
-// 명패 자리: 문틀 위. 가로 벽의 문이면 문 위 벽 윗면에 가로로, 세로 벽의 문이면 문 위쪽 벽 윗면에 세로로(글자를 한 자씩 내려 씀)
+// 명패 자리: 문 옆 벽 칸에서 복도 쪽으로 튀어나온 돌출형 명패(그림 art/tex/sign.png, PixelLab). 이름은 패널에 작게, 자세한 건 '명패 보기'로
 const signMemo = new Map();
 function signOf(r) {
   const key = me.f + r.name; if (signMemo.has(key)) return signMemo.get(key);
-  const [x, y] = r.door, vert = MAP[y - 1]?.[x] === "#" && MAP[y + 1]?.[x] === "#"; // 문 위아래가 벽 = 세로 벽(좌우로 통함)
-  let run = 0; if (vert) while (run < 4 && MAP[y - 1 - run]?.[x] === "#") run++;        // 세로 명패를 걸 수 있는 벽 길이(칸)
-  const isDoor = "+Gabcr".includes(MAP[y]?.[x]);                                         // 문이 없는 입구(현관)는 옆 벽에 붙임
-  const res = isDoor ? { tx: x, ty: y, vert, run } : MAP[y]?.[x + 1] === "#" ? { tx: x + 1, ty: y, vert: false, run: 0, wall: 1 } : null;
+  const [x, y] = r.door, W = MAP[0].length, room = roomCells(me.f).get(r.name) ?? [];
+  const hall = "+Gabcr".includes(MAP[y]?.[x]) && D4.find(([dx, dy]) => { const c = MAP[y + dy]?.[x + dx]; return c && !"#".includes(c) && !room.includes((y + dy) * W + x + dx); }); // 복도 쪽 방향
+  let res = null;
+  if (hall) { const [hx, hy] = hall, side = hy ? [[-1, 0], [1, 0]] : [[0, -1], [0, 1]]; // 가로 벽이면 문 왼쪽(없으면 오른쪽), 세로 벽이면 문 위(없으면 아래) 벽 칸
+    const s = side.find(([dx, dy]) => MAP[y + dy]?.[x + dx] === "#"); if (s) res = { tx: x + s[0], ty: y + s[1], hx, hy }; }
   signMemo.set(key, res); return res;
 }
-function drawSign(ctx, ax, ay, sg, text) { // ax, ay: 문 칸 가운데. 벽 윗면에 붙은 얇은 아크릴 명패(밤이라 흰색을 낮춤)
-  const fs = Math.max(8, T * 0.25), n = [...text].length; ctx.font = `bold ${fs}px sans-serif`;
-  const plate = (x, y, w, h) => { ctx.fillStyle = "#141024"; ctx.fillRect(x - 1, y - 1, w + 2, h + 3);    // 테두리 + 아래 그림자
-    ctx.fillStyle = "#b9bccb"; ctx.fillRect(x, y, w, h); ctx.fillStyle = "#dfe1ea"; ctx.fillRect(x, y, w, 1); ctx.fillStyle = "#1b1730"; };
-  if (sg.vert && n * fs * 1.05 + 4 <= sg.run * T) { // 세로 벽: 문 바로 위 벽에 세로 명패
-    const w = fs + 6, h = n * fs * 1.05 + 4, x = ax - w / 2, y = ay - T / 2 - h - 2; plate(x, y, w, h);
-    [...text].forEach((ch, i) => ctx.fillText(ch, ax, y + 2 + fs * 1.05 * (i + 0.5)));
-  } else { // 가로 벽(또는 세로로 걸 자리가 모자람): 문틀 위에 가로 명패
-    const w = ctx.measureText(text).width + 8, h = fs + 5, y = sg.wall ? ay - T / 2 + 2 : ay - T / 2 - (sg.vert ? h + 2 : h * 0.35); plate(ax - w / 2, y, w, h);
-    ctx.fillText(text, ax, y + h / 2 + 0.5);
-  }
+function drawSign(ctx, ax, ay, sg, text) { // ax, ay: 명패를 거는 벽 칸 가운데
+  const im = tex("sign"); if (!im) return;
+  const s = Math.round(T * 0.95), x = Math.round(ax - s / 2 + sg.hx * T * 0.35), y = Math.round(ay - s / 2 + sg.hy * T * 0.35);
+  ctx.save(); if (sg.hx < 0) { ctx.translate(2 * x + s, 0); ctx.scale(-1, 1); } ctx.drawImage(im, x, y, s, s); ctx.restore(); // 복도가 왼쪽이면 받침대가 오른쪽(벽 쪽)에 오게 뒤집음
+  const fx = x + s * (sg.hx < 0 ? 21.5 : 26.5) / 48, fy = y + s * 26 / 48, n = [...text].length; // 패널 앞면 가운데
+  ctx.font = `bold ${Math.max(5, Math.min(T * 0.17, s * 0.5 / n))}px sans-serif`; ctx.fillStyle = "#1b1730"; ctx.fillText(text, fx, fy);
 }
 function draw() {
   const W = MAP[0].length, H = MAP.length, see = seer();
