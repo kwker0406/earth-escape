@@ -493,6 +493,15 @@ export function seatTop(map, f, x, y) {
   const fc = kindsOf(map, f).face[y * map[0].length + x];
   return fc === "l" ? [10.5, 13] : fc === "r" ? [21.5, 13] : [16, 7];
 }
+// 모든 층의 타일 그림을 쉬는 틈에 미리 만들어 둠 → 처음 보는 방·층에 들어설 때 그림을 한꺼번에 만드느라 멈칫하지 않게(한 번에 4ms까지만)
+export function warmTiles(maps) {
+  const g = document.createElement("canvas").getContext("2d"), jobs = [];
+  maps.forEach((map, f) => map?.forEach((row, y) => jobs.push([map, f, y])));
+  const run = () => { const end = performance.now() + 4;
+    while (jobs.length && performance.now() < end) { const [map, f, y] = jobs.shift(); for (let x = 0; x < map[y].length; x++) drawTile(g, map, f, x, y, 0, 0, 1); }
+    if (jobs.length) setTimeout(run, 16); };
+  setTimeout(run, 500);
+}
 export function drawTile(ctx, map, f, x, y, px, py, T) {
   const c = map[y][x], K = kindsOf(map, f), k = K.k[y * map[0].length + x], put = cv => ctx.drawImage(cv, px, py, T + 1, T + 1);
   if (c === WALL || c === "Y") { // Y = 벽에 걸린 온도계

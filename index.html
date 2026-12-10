@@ -408,7 +408,7 @@ import { phaseAt, spawnTile, stepToward, nextTarget, patrolStep, sightTiles, hos
 import { JAIL_QUESTIONS } from "./questions.js";
 import { CHARS, sprite, preloadChar } from "./sprites.js";
 import { comicEl } from "./comics.js";
-import { drawTile, seatTop, statue, onArt, tex, preloadTex } from "./tiles.js";
+import { drawTile, seatTop, statue, onArt, tex, preloadTex, warmTiles } from "./tiles.js";
 import { startIntro, playStory, introDone, resetIntro } from "./intro.js";
 import { initAudio, setMode, toggleMute, isMuted } from "./audio.js";
 import { buildPuzzles, check, clueSpots, clueOwner, dropSpot, scatter, miniGameOf, FLOOR_NAMES, MONSTER_FLOORS, ROLL } from "./puzzles.js";
@@ -536,6 +536,7 @@ $("go").onclick = async () => {
     await Promise.race([Promise.all([preloadTex(), preloadChar(avatar), preloadChar("teacher"), teamReady.then(() => Promise.all(teamLoads))]), new Promise(ok => setTimeout(ok, 4000))]); // 타일·내 캐릭터·보충쌤·팀원 그림을 미리 받음(느린 망에서도 4초까지만 기다림)
     $("join").classList.remove("on"); $("game").classList.add("on");
     resize(); requestAnimationFrame(loop);
+    warmTiles(MAPS); setTimeout(() => { for (const d of "durl") for (let k = 0; k <= 8; k++) sprite(avatar, d, k); }, 300); // 지도 그림·내 걷기 그림을 미리 만들어 둠(처음 들어가는 곳에서 멈칫하지 않게)
     if (!introDone()) playStory({ $, el, avatar }).then(() => { // 처음 하는 기기: 이야기 → 혼자 연습 방(서버에는 안 씀)
       intro = startIntro({ $, el, ctx, getT: () => T, getView: () => [VIEW_W, VIEW_H], getDir: () => dir, stepMs: STEP_MS, avatar, nick,
         onAct: fn => { introAct = fn; }, onBag: fn => { introBag = fn; },
