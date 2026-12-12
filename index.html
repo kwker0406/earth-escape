@@ -1490,8 +1490,8 @@ function pixStar(ctx, x, y, r, u) { // 네 갈래 도트 별: 가운데 1점 + �
   ctx.fillStyle = "rgba(255,246,200,0.55)"; c(-1, -1); c(1, -1); c(-1, 1); c(1, 1);
 }
 const WALK_MS = 110; // 걸음 모션 한 박자(8장 = 두 걸음 약 0.9초)
-// 화면 위치가 목표 칸을 따라가는 중이면 걸음(1·2 번갈아), 아니면 서 있기(0)
-const walkFrame = (o, x, y) => Math.abs(o.rx - x) + Math.abs(o.ry - y) > 0.02 ? 1 + Math.floor(performance.now() / WALK_MS) % 8 : 0; // 1~8(걷기 그림 8장. 코드 그림은 sprite()가 1·2로 줄임)
+// 화면 위치가 목표 칸을 따라가는 중이면 걸음, 아니면 서 있기(0). 칸에 닿는 순간 한 장면만 서 있는 그림이 끼어 끊겨 보이던 것 → 멈춘 지 150ms 안이면 계속 걷기
+const walkFrame = (o, x, y) => { const now = performance.now(); if (Math.abs(o.rx - x) + Math.abs(o.ry - y) > 0.02) o.walkT = now; return now - (o.walkT ?? -1e9) < 150 ? 1 + Math.floor(now / WALK_MS) % 8 : 0; }; // 1~8(걷기 그림 8장. 코드 그림은 sprite()가 1·2로 줄임)
 function drawChar(o, av, nick, cx, cy, mine) {
   const px = (o.rx - cx) * T + T / 2, py = (o.ry - cy) * T + T / 2;
   if (mine) { ctx.beginPath(); ctx.ellipse(px, py + T * 0.4, T * 0.42, T * 0.13, 0, 0, Math.PI * 2); ctx.fillStyle = "#ff7a3d99"; ctx.fill(); } // 내 캐릭터 발밑 표시
